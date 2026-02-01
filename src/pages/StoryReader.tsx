@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { StoryData, Section } from '../data/storyTypes'
 import { getBookmark, saveBookmark, deleteBookmark, type Bookmark } from '../utils/bookmark'
+import { BookmarkIcon } from '../components'
 
 interface StoryReaderProps {
   storyData: StoryData
@@ -108,6 +109,18 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       setShowBookmarkModal(true)
     }
   }, [storyData.bookId])
+
+  // Disable scroll when modal is open
+  useEffect(() => {
+    if (showExitModal || showBookmarkModal) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [showExitModal, showBookmarkModal])
 
   // Restore bookmark position
   const restoreBookmark = useCallback(() => {
@@ -231,9 +244,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               className="p-2 hover:bg-ink/5 rounded-lg transition-colors relative"
               aria-label="しおりを挟む"
             >
-              <svg className="w-6 h-6" fill={bookmarkSaved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
+              <BookmarkIcon className="w-6 h-6" filled={bookmarkSaved} />
               {bookmarkSaved && (
                 <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs text-gold whitespace-nowrap">
                   保存しました
@@ -325,7 +336,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
             </button>
             <button
               onClick={() => navigate('/')}
-              className="w-full px-4 py-3 border border-ink/20 rounded-lg text-ink/70 hover:bg-ink/5 transition-colors text-sm"
+              className="w-full px-4 py-3 bg-gold rounded-lg text-white hover:bg-amber-600 transition-colors text-sm"
             >
               Libraryに戻る
             </button>
@@ -414,9 +425,9 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           >
             <div className="text-center">
               <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-gold" fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
+              <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BookmarkIcon className="w-8 h-8 text-gold" lightFill />
+              </div>
               </div>
               <h3 className="font-mincho text-xl text-ink mb-6">
                 続きから読みますか？

@@ -23,6 +23,18 @@ export function BackToTop({ targetRef }: BackToTopProps) {
     return () => window.removeEventListener('scroll', checkVisibility)
   }, [targetRef])
 
+  // Disable scroll when modal is open
+  useEffect(() => {
+    if (showModal) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [showModal])
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     setShowModal(false)

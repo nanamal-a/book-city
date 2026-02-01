@@ -86,6 +86,27 @@ export function Maihime() {
         </div>
       </section>
 
+      {/* Character Gauge Section */}
+      <section className="container mx-auto px-6 py-16 lg:py-24">
+        <div className="text-center mb-16">
+          <h2 className="font-mincho text-3xl lg:text-4xl text-amber-900 font-semibold mb-4">
+            登場人物への感情
+          </h2>
+          <p className="text-stone-700 max-w-2xl mx-auto text-lg font-medium">
+            物語を読み終えて、各登場人物に抱いた感情を数値化しました。
+            <br />
+            <span className="text-red-600 font-bold">怒り😡</span>と
+            <span className="text-indigo-700 font-bold">哀しみ😢</span>は表裏一体のものとして。
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+          {characters.map((character) => (
+            <CharacterCard key={character.id} character={character} />
+          ))}
+        </div>
+      </section>
+
       {/* Commentary Section */}
       <section className="bg-ink text-paper py-16 lg:py-24">
         <div className="container mx-auto px-6">
@@ -118,27 +139,6 @@ export function Maihime() {
               </p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Character Gauge Section */}
-      <section className="container mx-auto px-6 py-16 lg:py-24">
-        <div className="text-center mb-16">
-          <h2 className="font-mincho text-3xl lg:text-4xl text-amber-900 font-semibold mb-4">
-            登場人物への感情
-          </h2>
-          <p className="text-stone-700 max-w-2xl mx-auto text-lg font-medium">
-            物語を読み終えて、各登場人物に抱いた感情を数値化しました。
-            <br />
-            <span className="text-red-600 font-bold">怒り😡</span>と
-            <span className="text-indigo-700 font-bold">哀しみ😢</span>は表裏一体のものとして。
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {characters.map((character) => (
-            <CharacterCard key={character.id} character={character} />
-          ))}
         </div>
       </section>
 

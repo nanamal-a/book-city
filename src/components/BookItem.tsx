@@ -1,4 +1,5 @@
 import type { Book } from '../data/books'
+import { BookmarkIcon } from './BookmarkIcon'
 
 interface BookItemProps {
   book: Book
@@ -44,19 +45,7 @@ export function BookItem({ book, onClick, hasBookmark, onBookmarkClick }: BookIt
               className="p-1.5 rounded-lg hover:bg-amber-200/10 transition-colors cursor-pointer"
               title="続きを読む"
             >
-              <svg
-                className="w-5 h-5 text-amber-400"
-                fill="currentColor"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
+              <BookmarkIcon className="w-5 h-5 text-amber-400" lightFill />
             </span>
           )}
           <svg
