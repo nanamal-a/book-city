@@ -407,8 +407,8 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               <h3 className="font-mincho text-sm text-ink/70">しおりについて</h3>
             </div>
             <p className="text-sm text-ink/70 leading-relaxed mb-3">
-              読んだ場所は<span className="text-gold font-medium">自動でしおりに保存</span>されます。
-              次にこの本を開いたとき「続きから読みますか？」と表示されます。
+              最後に読んだページは<span className="text-gold font-medium">自動で保存</span>されます。
+              次にこの本を開くと、続きから読むかどうか選べます。
             </p>
             <p className="text-xs text-ink/45 leading-relaxed border-t border-ink/10 pt-3">
               ※しおりはこの端末のブラウザ内に保存されます。ブラウザのキャッシュ（サイトデータ）を削除すると消えてしまうためご注意ください。
