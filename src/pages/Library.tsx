@@ -242,17 +242,17 @@ export function Library() {
               {selectedBook.description}
             </p>
             {selectedBook.implemented ? (
-              <div className={selectedBook.hasStory ? 'grid grid-cols-2 gap-3 max-w-sm mx-auto' : 'flex justify-center'}>
+              <div className="flex flex-col items-center gap-3 max-w-[240px] mx-auto">
                 <Link
                   to={selectedBook.path}
-                  className="inline-flex items-center justify-center px-4 py-3 bg-amber-200/10 hover:bg-amber-200/20 border border-amber-200/30 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
+                  className="w-full inline-flex items-center justify-center px-4 py-3 bg-amber-200/10 hover:bg-amber-200/20 border border-amber-200/30 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
                 >
                   感想を読む
                 </Link>
                 {selectedBook.hasStory && (
                   <Link
                     to={`${selectedBook.path}/story`}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
