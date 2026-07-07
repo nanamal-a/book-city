@@ -174,6 +174,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const [showExitModal, setShowExitModal] = useState(false)
   const [showBookmarkModal, setShowBookmarkModal] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showBookmarkInfo, setShowBookmarkInfo] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings())
   const [pendingBookmark, setPendingBookmark] = useState<Bookmark | null>(null)
   const [activeChapter, setActiveChapter] = useState<string>(storyData.chapters[0]?.id || '')
@@ -366,7 +367,14 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           <h1 className="font-mincho text-lg truncate">{storyData.bookTitle}</h1>
           <div className="flex items-center gap-1">
             <button
-              onClick={() => setShowSettings(!showSettings)}
+              onClick={() => { setShowBookmarkInfo(!showBookmarkInfo); setShowSettings(false) }}
+              className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
+              aria-label="しおりについて"
+            >
+              <BookmarkIcon className="w-6 h-6" />
+            </button>
+            <button
+              onClick={() => { setShowSettings(!showSettings); setShowBookmarkInfo(false) }}
               className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
               aria-label="読書設定"
             >
@@ -388,6 +396,26 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           </div>
         </div>
       </header>
+
+      {/* Bookmark Info Popover */}
+      {showBookmarkInfo && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setShowBookmarkInfo(false)} />
+          <div className="fixed top-16 right-4 z-50 bg-white text-ink rounded-2xl shadow-2xl border border-ink/10 p-5 w-72">
+            <div className="flex items-center gap-2 mb-3">
+              <BookmarkIcon className="w-5 h-5 text-gold" lightFill />
+              <h3 className="font-mincho text-sm text-ink/70">しおりについて</h3>
+            </div>
+            <p className="text-sm text-ink/70 leading-relaxed mb-3">
+              読んだ場所は<span className="text-gold font-medium">自動でしおりに保存</span>されます。
+              次にこの本を開いたとき「続きから読みますか？」と表示されます。
+            </p>
+            <p className="text-xs text-ink/45 leading-relaxed border-t border-ink/10 pt-3">
+              ※しおりはこの端末のブラウザ内に保存されます。ブラウザのキャッシュ（サイトデータ）を削除すると消えてしまうためご注意ください。
+            </p>
+          </div>
+        </>
+      )}
 
       {/* Reader Settings Popover */}
       {showSettings && (
