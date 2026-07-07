@@ -8,6 +8,8 @@ export interface Book {
   description: string
   path: string
   implemented: boolean
+  // 本文リーダーがあるか（著作権が有効な作品は感想のみで false になる想定）
+  hasStory: boolean
   reading: {
     title: { hiragana: string; romaji: string }
     author: { hiragana: string; romaji: string }
@@ -25,6 +27,7 @@ export const books: Book[] = [
     description: '人間の弱さと、それでも生きること',
     path: '/ningen-shikkaku',
     implemented: true,
+    hasStory: true,
     reading: {
       title: { hiragana: 'にんげんしっかく', romaji: 'ningenshikkaku' },
       author: { hiragana: 'だざいおさむ', romaji: 'dazaiosamu' },
@@ -39,6 +42,7 @@ export const books: Book[] = [
     description: '異国の地で出会った、切ない恋の物語',
     path: '/maihime',
     implemented: true,
+    hasStory: true,
     reading: {
       title: { hiragana: 'まいひめ', romaji: 'maihime' },
       author: { hiragana: 'もりおうがい', romaji: 'moriougai' },
@@ -54,6 +58,7 @@ export const books: Book[] = [
     description: '地獄から天国へ、魂の旅路',
     path: '/divina-commedia',
     implemented: true,
+    hasStory: true,
     reading: {
       title: { hiragana: 'しんきょく', romaji: 'shinkyoku' },
       author: { hiragana: 'だんて', romaji: 'dante' },
@@ -69,6 +74,7 @@ export const books: Book[] = [
     description: '知識を求め、悪魔と契約した男',
     path: '/faust',
     implemented: true,
+    hasStory: true,
     reading: {
       title: { hiragana: 'ふぁうすと', romaji: 'faust' },
       author: { hiragana: 'げーて', romaji: 'goethe' },

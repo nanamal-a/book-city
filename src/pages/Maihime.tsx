@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { CharacterCard, BackToTop } from '../components'
 import { characters } from '../data/characters'
-import { maihimeStoryData } from '../data/maihimeStory'
+import { storyPreviews } from '../data/storyPreviews'
 
 export function Maihime() {
-  const previewText = maihimeStoryData.chapters[0]?.content.slice(0, 400) + '...'
+  const previewText = storyPreviews.maihime.previewText
 
   return (
     <div className="min-h-screen font-serif-jp text-ink paper-texture">

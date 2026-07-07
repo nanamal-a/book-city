@@ -4,8 +4,5 @@ export { ComingSoon } from './ComingSoon'
 export { NingenShikkaku } from './NingenShikkaku'
 export { Faust } from './Faust'
 export { DivinaCommedia } from './DivinaCommedia'
-export { StoryReader } from './StoryReader'
-export { NingenStoryPage } from './NingenStoryPage'
-export { FaustStoryPage } from './FaustStoryPage'
-export { DivinaStoryPage } from './DivinaStoryPage'
-export { MaihimeStoryPage } from './MaihimeStoryPage'
+// ストーリーページは本文データ（数百KB〜）を抱えるため、ここから再エクスポートせず
+// App.tsx で React.lazy により動的インポートする（バンドル分割のため）

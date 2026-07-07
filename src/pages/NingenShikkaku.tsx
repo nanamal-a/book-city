@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { BackToTop } from '../components'
-import { ningenShikkakuStoryData } from '../data/ningenShikkakuStory'
+import { storyPreviews } from '../data/storyPreviews'
 
 export function NingenShikkaku() {
   // Get preview from first chapter (first 400 characters)
-  const previewText = ningenShikkakuStoryData.chapters[0]?.content.slice(0, 400) + '...'
+  const previewText = storyPreviews.ningenShikkaku.previewText
   return (
     <div className="bg-white text-gray-900 font-mincho">
       {/* Header */}
@@ -222,7 +222,7 @@ export function NingenShikkaku() {
 
           <div className="bg-white p-8 md:p-12 border border-gray-200 shadow-sm">
             <h3 className="font-bold text-xl mb-6 text-gray-900">
-              {ningenShikkakuStoryData.chapters[0]?.title}
+              {storyPreviews.ningenShikkaku.firstChapterTitle}
             </h3>
             <div className="text-gray-700 leading-loose font-gothic text-lg mb-8">
               <p className="line-clamp-6">{previewText}</p>

@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { BackToTop } from '../components'
-import { divinaCommediaStoryData } from '../data/divinaCommediaStory'
+import { storyPreviews } from '../data/storyPreviews'
 
 export function DivinaCommedia() {
   // Get preview from first chapter (first 400 characters)
-  const previewText = divinaCommediaStoryData.chapters[0]?.content.slice(0, 400) + '...'
+  const previewText = storyPreviews.divinaCommedia.previewText
   const [scrollProgress, setScrollProgress] = useState(0)
 
   useEffect(() => {
@@ -332,7 +332,7 @@ export function DivinaCommedia() {
 
           <div className="bg-white/80 backdrop-blur border border-ink/10 p-8 md:p-12 shadow-lg">
             <h3 className="font-cormorant text-xl text-ink mb-6">
-              {divinaCommediaStoryData.chapters[0]?.title}
+              {storyPreviews.divinaCommedia.firstChapterTitle}
             </h3>
             <div className="text-ink/80 leading-loose text-lg mb-8">
               <p className="line-clamp-6">{previewText}</p>

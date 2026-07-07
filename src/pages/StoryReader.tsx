@@ -1,17 +1,94 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { StoryData, Section } from '../data/storyTypes'
-import { getBookmark, saveBookmark, deleteBookmark, type Bookmark } from '../utils/bookmark'
+import { getBookmark, saveBookmark, hasBookmark, type Bookmark } from '../utils/bookmark'
+import {
+  loadReaderSettings,
+  saveReaderSettings,
+  type ReaderSettings,
+  type ReaderFontSize,
+  type ReaderLineHeight,
+  type ReaderTheme
+} from '../utils/readerSettings'
 import { BookmarkIcon } from '../components'
 
 interface StoryReaderProps {
   storyData: StoryData
 }
 
+// 読書設定の適用値（Tailwind の purge を避けるため、サイズ・行間はインラインスタイル）
+const FONT_SIZE_VALUES: Record<ReaderFontSize, string> = {
+  sm: '1rem',
+  md: '1.125rem',
+  lg: '1.3125rem'
+}
+
+const LINE_HEIGHT_VALUES: Record<ReaderLineHeight, number> = {
+  compact: 1.7,
+  normal: 2,
+  loose: 2.4
+}
+
+// 背景テーマ（クラスはリテラルで持つ）
+const READER_THEMES: Record<ReaderTheme, { root: string; header: string; divider: string }> = {
+  paper: { root: 'bg-paper text-ink', header: 'bg-paper/95 border-ink/10', divider: 'border-ink/20' },
+  sepia: { root: 'bg-[#F2E5C9] text-[#4A3B28]', header: 'bg-[#F2E5C9]/95 border-[#4A3B28]/10', divider: 'border-[#4A3B28]/20' },
+  dark: { root: 'bg-[#1B1712] text-[#D8CFC0]', header: 'bg-[#1B1712]/95 border-[#D8CFC0]/10', divider: 'border-[#D8CFC0]/20' }
+}
+
+const FONT_SIZE_LABELS: { value: ReaderFontSize; label: string }[] = [
+  { value: 'sm', label: '小' },
+  { value: 'md', label: '中' },
+  { value: 'lg', label: '大' }
+]
+
+const LINE_HEIGHT_LABELS: { value: ReaderLineHeight; label: string }[] = [
+  { value: 'compact', label: 'つめる' },
+  { value: 'normal', label: '標準' },
+  { value: 'loose', label: 'ゆったり' }
+]
+
+const THEME_LABELS: { value: ReaderTheme; label: string }[] = [
+  { value: 'paper', label: '白' },
+  { value: 'sepia', label: 'セピア' },
+  { value: 'dark', label: '夜間' }
+]
+
+// 読了時間の目安（日本語の黙読はおおよそ500字/分）
+const READING_CHARS_PER_MIN = 500
+
+function chapterMinutes(content: string): number {
+  return Math.max(1, Math.round(content.length / READING_CHARS_PER_MIN))
+}
+
+function formatMinutes(minutes: number): string {
+  if (minutes >= 60) {
+    const h = Math.floor(minutes / 60)
+    const m = minutes % 60
+    return m > 0 ? `約${h}時間${m}分` : `約${h}時間`
+  }
+  return `約${minutes}分`
+}
+
+// Group chapters into sections by their `section` field (preserves chapter order)
+function buildSections(chapters: StoryData['chapters']): Section[] {
+  const sections: Section[] = []
+  for (const chapter of chapters) {
+    if (!chapter.section) continue
+    const last = sections[sections.length - 1]
+    if (last && last.title === chapter.section) {
+      last.chapters.push(chapter)
+    } else {
+      sections.push({ id: `section-${sections.length}`, title: chapter.section, chapters: [chapter] })
+    }
+  }
+  return sections
+}
+
 // Parse dialogue content with **人物** markers
 function parseDialogueContent(content: string) {
   const parts: { type: 'speaker' | 'text' | 'stage-direction'; content: string }[] = []
-  const lines = content.split('\n')
+  const lines = content.replace(/\r\n?/g, '\n').split('\n')
 
   for (const line of lines) {
     const speakerMatch = line.match(/^\*\*([^*]+)\*\*$/)
@@ -82,6 +159,7 @@ function CollapsibleSection({
                 }`}
               >
                 {chapter.title.replace(section.title + ' ', '')}
+                <span className="ml-1.5 text-xs text-ink/30">{formatMinutes(chapterMinutes(chapter.content))}</span>
               </button>
             </li>
           ))}
@@ -95,18 +173,39 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [showExitModal, setShowExitModal] = useState(false)
   const [showBookmarkModal, setShowBookmarkModal] = useState(false)
-  const [bookmarkSaved, setBookmarkSaved] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings())
   const [pendingBookmark, setPendingBookmark] = useState<Bookmark | null>(null)
   const [activeChapter, setActiveChapter] = useState<string>(storyData.chapters[0]?.id || '')
   const chapterRefs = useRef<Record<string, HTMLElement | null>>({})
+  // しおりの復元確認が済むまで自動保存を止める（保存済みしおりの上書き防止）
+  const autoSaveAllowed = useRef(false)
   const navigate = useNavigate()
+  const sections = useMemo(
+    () => storyData.sections ?? buildSections(storyData.chapters),
+    [storyData]
+  )
+  const totalMinutes = useMemo(
+    () => storyData.chapters.reduce((sum, c) => sum + chapterMinutes(c.content), 0),
+    [storyData]
+  )
+  const readerTheme = READER_THEMES[settings.theme]
+
+  const updateSettings = useCallback((patch: Partial<ReaderSettings>) => {
+    setSettings(prev => {
+      const next = { ...prev, ...patch }
+      saveReaderSettings(next)
+      return next
+    })
+  }, [])
 
   // Check for existing bookmark on mount
   useEffect(() => {
-    const bookmark = getBookmark(storyData.bookId)
-    if (bookmark && bookmark.scrollY > 100) {
-      setPendingBookmark(bookmark)
+    if (hasBookmark(storyData.bookId)) {
+      setPendingBookmark(getBookmark(storyData.bookId))
       setShowBookmarkModal(true)
+    } else {
+      autoSaveAllowed.current = true
     }
   }, [storyData.bookId])
 
@@ -122,51 +221,73 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     }
   }, [showExitModal, showBookmarkModal])
 
+  const closeBookmarkModal = useCallback(() => {
+    setShowBookmarkModal(false)
+    setPendingBookmark(null)
+    autoSaveAllowed.current = true
+  }, [])
+
   // Restore bookmark position
   const restoreBookmark = useCallback(() => {
     if (pendingBookmark) {
-      window.scrollTo({ top: pendingBookmark.scrollY, behavior: 'smooth' })
+      const element = chapterRefs.current[pendingBookmark.chapterId]
+      let top: number
+      if (element && typeof pendingBookmark.ratio === 'number') {
+        // 章内割合から位置を再計算（レイアウト変更に強い）
+        top = element.offsetTop + pendingBookmark.ratio * element.offsetHeight - 100
+      } else {
+        // 旧形式のしおり
+        top = pendingBookmark.scrollY ?? 0
+      }
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
     }
-    setShowBookmarkModal(false)
-    setPendingBookmark(null)
-  }, [pendingBookmark])
+    closeBookmarkModal()
+  }, [pendingBookmark, closeBookmarkModal])
 
-  // Save current position as bookmark
-  const handleSaveBookmark = useCallback(() => {
-    saveBookmark(storyData.bookId, {
-      chapterId: activeChapter,
-      scrollY: window.scrollY
-    })
-    setBookmarkSaved(true)
-    setTimeout(() => setBookmarkSaved(false), 2000)
-  }, [storyData.bookId, activeChapter])
-
-  // Delete bookmark
-  const handleDeleteBookmark = useCallback(() => {
-    deleteBookmark(storyData.bookId)
-    setShowBookmarkModal(false)
-    setPendingBookmark(null)
-  }, [storyData.bookId])
-
+  // 章検出＋自動しおり（スクロール停止後に chapterId＋章内割合を保存）
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 150
+    let saveTimer: number | undefined
 
+    const findChapterAt = (position: number) => {
       for (const chapter of storyData.chapters) {
         const element = chapterRefs.current[chapter.id]
         if (element) {
           const { offsetTop, offsetHeight } = element
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveChapter(chapter.id)
-            break
+          if (position >= offsetTop && position < offsetTop + offsetHeight) {
+            return { chapter, offsetTop, offsetHeight }
           }
         }
       }
+      return null
+    }
+
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + 150
+
+      const found = findChapterAt(scrollPosition)
+      if (found) {
+        setActiveChapter(found.chapter.id)
+      }
+
+      if (saveTimer) window.clearTimeout(saveTimer)
+      saveTimer = window.setTimeout(() => {
+        // ページ冒頭では保存しない（未読と区別がつかなくなるため）
+        if (!autoSaveAllowed.current || window.scrollY < 200) return
+        const pos = window.scrollY + 150
+        const target = findChapterAt(pos)
+        if (target) {
+          const ratio = Math.min(1, Math.max(0, (pos - target.offsetTop) / target.offsetHeight))
+          saveBookmark(storyData.bookId, { chapterId: target.chapter.id, ratio })
+        }
+      }, 800)
     }
 
     window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [storyData.chapters])
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (saveTimer) window.clearTimeout(saveTimer)
+    }
+  }, [storyData])
 
   const scrollToChapter = (chapterId: string) => {
     const element = chapterRefs.current[chapterId]
@@ -189,28 +310,33 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
   // Render content based on type
   const renderContent = (content: string) => {
+    const contentStyle = {
+      fontSize: FONT_SIZE_VALUES[settings.fontSize],
+      lineHeight: LINE_HEIGHT_VALUES[settings.lineHeight]
+    }
+
     if (storyData.isDialogue) {
       const parts = parseDialogueContent(content)
       return (
-        <div className="space-y-4">
+        <div className="space-y-4" style={contentStyle}>
           {parts.map((part, index) => {
             if (part.type === 'speaker') {
               return (
                 <div key={index} className="mt-8 mb-4">
-                  <span className="inline-block px-4 py-1.5 bg-gold/20 text-gold font-medium rounded-full text-sm">
+                  <span className="inline-block px-4 py-1.5 bg-gold/20 text-gold font-medium rounded-full text-sm leading-normal">
                     {part.content}
                   </span>
                 </div>
               )
             } else if (part.type === 'stage-direction') {
               return (
-                <p key={index} className="text-ink/50 text-sm italic pl-4 border-l-2 border-ink/20">
+                <p key={index} className={`opacity-60 text-sm italic pl-4 border-l-2 ${readerTheme.divider}`}>
                   {part.content}
                 </p>
               )
             } else {
               return (
-                <p key={index} className="text-ink/80 leading-loose pl-4">
+                <p key={index} className="opacity-80 pl-4">
                   {part.content}
                 </p>
               )
@@ -222,9 +348,9 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
     // Regular content
     return (
-      <div className="prose prose-lg max-w-none">
-        {content.split('\n\n').map((paragraph, index) => (
-          <p key={index} className="mb-6 text-ink/80 leading-loose text-justify">
+      <div className="max-w-none" style={contentStyle}>
+        {content.replace(/\r\n?/g, '\n').split('\n\n').map((paragraph, index) => (
+          <p key={index} className="mb-6 opacity-80 text-justify">
             {paragraph}
           </p>
         ))}
@@ -233,23 +359,22 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   }
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif-jp">
+    <div className={`min-h-screen font-serif-jp transition-colors ${readerTheme.root}`}>
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 bg-paper/95 backdrop-blur border-b border-ink/10 z-40">
+      <header className={`fixed top-0 left-0 right-0 backdrop-blur border-b z-40 transition-colors ${readerTheme.header}`}>
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <h1 className="font-mincho text-lg truncate">{storyData.bookTitle}</h1>
           <div className="flex items-center gap-1">
             <button
-              onClick={handleSaveBookmark}
-              className="p-2 hover:bg-ink/5 rounded-lg transition-colors relative"
-              aria-label="しおりを挟む"
+              onClick={() => setShowSettings(!showSettings)}
+              className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
+              aria-label="読書設定"
             >
-              <BookmarkIcon className="w-6 h-6" filled={bookmarkSaved} />
-              {bookmarkSaved && (
-                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs text-gold whitespace-nowrap">
-                  保存しました
-                </span>
-              )}
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
             </button>
             <button
               onClick={() => setIsSidebarOpen(true)}
@@ -264,6 +389,72 @@ export function StoryReader({ storyData }: StoryReaderProps) {
         </div>
       </header>
 
+      {/* Reader Settings Popover */}
+      {showSettings && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setShowSettings(false)} />
+          <div className="fixed top-16 right-4 z-50 bg-white text-ink rounded-2xl shadow-2xl border border-ink/10 p-5 w-72">
+            <h3 className="font-mincho text-sm mb-4 text-ink/60">読書設定</h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs text-ink/50 mb-2">文字サイズ</p>
+                <div className="flex gap-2">
+                  {FONT_SIZE_LABELS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => updateSettings({ fontSize: value })}
+                      className={`flex-1 py-2 rounded-lg text-sm transition-colors ${
+                        settings.fontSize === value
+                          ? 'bg-gold text-white font-medium'
+                          : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs text-ink/50 mb-2">行間</p>
+                <div className="flex gap-2">
+                  {LINE_HEIGHT_LABELS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => updateSettings({ lineHeight: value })}
+                      className={`flex-1 py-2 rounded-lg text-sm transition-colors ${
+                        settings.lineHeight === value
+                          ? 'bg-gold text-white font-medium'
+                          : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs text-ink/50 mb-2">背景</p>
+                <div className="flex gap-2">
+                  {THEME_LABELS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => updateSettings({ theme: value })}
+                      className={`flex-1 py-2 rounded-lg text-sm transition-colors ${
+                        settings.theme === value
+                          ? 'bg-gold text-white font-medium'
+                          : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* Sidebar Overlay */}
       {isSidebarOpen && (
         <div
@@ -274,13 +465,16 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-paper shadow-2xl z-50 transform transition-transform duration-300 ${
+        className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-paper text-ink shadow-2xl z-50 transform transition-transform duration-300 ${
           isSidebarOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div className="h-full flex flex-col">
           <div className="p-6 border-b border-ink/10 flex items-center justify-between">
-            <h2 className="font-mincho text-xl">目次</h2>
+            <div>
+              <h2 className="font-mincho text-xl">目次</h2>
+              <p className="text-xs text-ink/40 mt-1">読了目安 {formatMinutes(totalMinutes)}</p>
+            </div>
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
@@ -293,10 +487,10 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           </div>
 
           <nav className="flex-1 overflow-y-auto p-4">
-            {storyData.sections && storyData.sections.length > 0 ? (
+            {sections.length > 0 ? (
               // Render collapsible sections
               <div className="space-y-1">
-                {storyData.sections.map((section, index) => (
+                {sections.map((section, index) => (
                   <CollapsibleSection
                     key={section.id}
                     section={section}
@@ -320,6 +514,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                       }`}
                     >
                       {chapter.title}
+                      <span className="ml-1.5 text-xs text-ink/30">{formatMinutes(chapterMinutes(chapter.content))}</span>
                     </button>
                   </li>
                 ))}
@@ -354,7 +549,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               ref={(el) => { chapterRefs.current[chapter.id] = el }}
               className="mb-16"
             >
-              <h2 className="font-mincho text-2xl md:text-3xl mb-8 pb-4 border-b border-ink/20">
+              <h2 className={`font-mincho text-2xl md:text-3xl mb-8 pb-4 border-b ${readerTheme.divider}`}>
                 {chapter.title}
               </h2>
               {renderContent(chapter.content)}
@@ -381,7 +576,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           onClick={() => setShowExitModal(false)}
         >
           <div
-            className="bg-white rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
+            className="bg-white text-ink rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center">
@@ -417,24 +612,23 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       {showBookmarkModal && (
         <div
           className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center"
-          onClick={() => setShowBookmarkModal(false)}
+          onClick={closeBookmarkModal}
         >
           <div
-            className="bg-white rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
+            className="bg-white text-ink rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center">
               <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <BookmarkIcon className="w-8 h-8 text-gold" lightFill />
               </div>
-              </div>
-              <h3 className="font-mincho text-xl text-ink mb-6">
+              <h3 className="font-mincho text-xl text-ink mb-2">
                 続きから読みますか？
               </h3>
-              <div className="flex gap-4 mb-4">
+              <p className="text-ink/50 text-xs mb-6">読んだ場所は自動でしおりに保存されます</p>
+              <div className="flex gap-4">
                 <button
-                  onClick={() => setShowBookmarkModal(false)}
+                  onClick={closeBookmarkModal}
                   className="flex-1 px-6 py-3 border border-ink/20 text-ink rounded-full font-medium hover:bg-ink/5 transition-colors"
                 >
                   最初から
@@ -446,12 +640,6 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                   続きから
                 </button>
               </div>
-              <button
-                onClick={handleDeleteBookmark}
-                className="text-sm text-ink/40 hover:text-ink/60 transition-colors"
-              >
-                しおりを削除
-              </button>
             </div>
           </div>
         </div>

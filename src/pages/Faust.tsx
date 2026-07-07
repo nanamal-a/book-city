@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BackToTop } from '../components'
-import { faustStoryData } from '../data/faustStory'
+import { storyPreviews } from '../data/storyPreviews'
 
 interface EmotionBarProps {
   label: string
@@ -48,7 +48,7 @@ function CharacterCard({ initial, name, nameJa, description, borderColor }: Char
 
 export function Faust() {
   // Get preview from first chapter (first 400 characters)
-  const previewText = faustStoryData.chapters[0]?.content.slice(0, 400) + '...'
+  const previewText = storyPreviews.faust.previewText
 
   const emotions = [
     { label: '畏怖', labelEn: 'Awe', percent: 95 },
@@ -288,7 +288,7 @@ export function Faust() {
 
           <div className="bg-gradient-to-b from-crimson-900/20 to-crimson-900/10 border border-crimson-500/20 p-8 md:p-12 rounded-sm">
             <h4 className="font-cinzel text-xl text-faust-gold-300 mb-6">
-              {faustStoryData.chapters[0]?.title}
+              {storyPreviews.faust.firstChapterTitle}
             </h4>
             <div className="font-serif-jp text-gray-300 leading-loose text-lg mb-8">
               <p className="line-clamp-6">{previewText}</p>
