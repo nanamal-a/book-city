@@ -23,6 +23,10 @@ export interface Book {
   hasStory: boolean
   // 感想ページがあるか（現代語訳だけ先に公開する作品は false）
   hasReview: boolean
+  // 本文の呼び名。省略時は「現代語訳」
+  storyLabel?: string
+  // 検索用の別名（原題・原綴・著者のフルネームなど）
+  aliases?: string[]
   reading: {
     title: { hiragana: string; romaji: string }
     author: { hiragana: string; romaji: string }
@@ -78,6 +82,7 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: true,
+    aliases: ['Dante', 'Divina Commedia'],
     reading: {
       title: { hiragana: 'しんきょく', romaji: 'shinkyoku' },
       author: { hiragana: 'だんて', romaji: 'dante' },
@@ -96,6 +101,7 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: true,
+    aliases: ['ファウスト', 'Goethe'],
     reading: {
       title: { hiragana: 'ふぁうすと', romaji: 'faust' },
       author: { hiragana: 'げーて', romaji: 'goethe' },
@@ -251,6 +257,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Happy Prince', 'Oscar Wilde'],
     reading: {
       title: { hiragana: 'こうふくなおうじ', romaji: 'koufukunaouji' },
       author: { hiragana: 'おすかーわいるど', romaji: 'osukaawairudo' },
@@ -268,6 +276,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Gift of the Magi', 'O. Henry'],
     reading: {
       title: { hiragana: 'けんじゃのおくりもの', romaji: 'kenjanookurimono' },
       author: { hiragana: 'おーへんりー', romaji: 'oohenrii' },
@@ -285,6 +295,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Black Cat', 'Edgar Allan Poe'],
     reading: {
       title: { hiragana: 'くろねこ', romaji: 'kuroneko' },
       author: { hiragana: 'えどがーあらんぽー', romaji: 'edogaaaranpoo' },
@@ -302,6 +314,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Die Verwandlung', 'Metamorphosis', 'Franz Kafka'],
     reading: {
       title: { hiragana: 'へんしん', romaji: 'henshin' },
       author: { hiragana: 'ふらんつかふか', romaji: 'furantsukafuka' },
@@ -353,6 +367,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['A Christmas Carol', 'Charles Dickens'],
     reading: {
       title: { hiragana: 'くりすますきゃろる', romaji: 'kurisumasukyaroru' },
       author: { hiragana: 'ちゃーるずでぃけんず', romaji: 'chaaruzudikenzu' },
@@ -370,6 +386,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Dr. Jekyll and Mr. Hyde', 'Robert Louis Stevenson'],
     reading: {
       title: { hiragana: 'じきるはかせとはいどし', romaji: 'jikiruhakasetohaidoshi' },
       author: { hiragana: 'すてぃーゔんそん', romaji: 'sutiivunson' },
@@ -387,6 +405,8 @@ export const books: Book[] = [
     implemented: true,
     hasStory: true,
     hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Fall of the House of Usher', 'Edgar Allan Poe'],
     reading: {
       title: { hiragana: 'あっしゃーけのほうかい', romaji: 'asshaakenohoukai' },
       author: { hiragana: 'えどがーあらんぽー', romaji: 'edogaaaranpoo' },
@@ -410,3 +430,7 @@ export const books: Book[] = [
     },
   },
 ]
+
+export function storyLabel(book: Book): string {
+  return book.storyLabel ?? '現代語訳'
+}

@@ -32,7 +32,7 @@
 ## 作品の追加
 
 1. `src/data/<作品>Story.ts` に本文を置く（型は `storyTypes.ts`）。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
-2. `src/data/books.ts` に書誌情報を足す。感想ページがなければ `hasReview: false` にする。
+2. `src/data/books.ts` に書誌情報を足す。`genre` は `classic`（古文）/ `modern`（近代）/ `world`（海外）。感想ページがなければ `hasReview: false` にする。
 3. `src/App.tsx` に `lazyStory` で `/<作品>/story` のルートを足す。
 
 ## 技術スタック
@@ -41,7 +41,8 @@
 - Vite
 - Tailwind CSS
 - React Router
-- Cloudflare Pages
+- vite-plugin-pwa（オフライン対応）
+- Cloudflare Workers（静的アセット配信）
 
 ## セットアップ
 
@@ -62,7 +63,8 @@ npm run preview
 ## デプロイ
 
 ```bash
-npx wrangler pages deploy dist
+npm run build
+npx wrangler deploy
 ```
 
 ## プロジェクト構成

@@ -1,18 +1,47 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { BookItem, BookmarkIcon, Modal } from '../components'
-import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
+import { books, storyLabel, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 type SortType = 'number' | 'title' | 'year'
 type SortOrder = 'asc' | 'desc'
 
+// 検索用に表記をそろえる（全角半角・大文字小文字・カタカナひらがな・空白や中黒）
+function normalize(text: string): string {
+  return text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/[\s・.=＝-]/g, '')
+}
+
+// 本から戻ってきたときに絞り込みが消えないよう、タブを閉じるまで覚えておく
+function useSessionState<T extends string>(key: string, initial: T, isValid: (value: string) => boolean) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const saved = sessionStorage.getItem(key)
+      return saved !== null && isValid(saved) ? (saved as T) : initial
+    } catch {
+      return initial
+    }
+  })
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(key, value)
+    } catch {
+      // 保存できなくても絞り込みは使える
+    }
+  }, [key, value])
+  return [value, setValue] as const
+}
+
 export function Library() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [sortType, setSortType] = useState<SortType>('number')
-  const [sortOrder, setSortOrder] = useState<SortOrder>('asc')
-  const [genre, setGenre] = useState<Genre | 'all'>('all')
+  const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', () => true)
+  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'number', (v) => ['number', 'title', 'year'].includes(v))
+  const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', (v) => v === 'asc' || v === 'desc')
+  const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', (v) => v === 'all' || v in GENRE_LABELS)
   const [bookmarks, setBookmarks] = useState(getBookmarks)
 
   // リーダーは閉じるときにしおりを保存する。それは最初の描画より後なので読み直す
@@ -33,31 +62,22 @@ export function Library() {
   const filteredAndSortedBooks = useMemo(() => {
     let result = books.filter((book) => genre === 'all' || book.genre === genre)
 
-    // Filter by search query (prefix match only)
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase()
-      result = result.filter((book) => {
-        // タイトル: 漢字/ひらがな/ローマ字の先頭一致
-        const titleMatch =
-          book.title.toLowerCase().startsWith(query) ||
-          book.reading.title.hiragana.startsWith(query) ||
-          book.reading.title.romaji.startsWith(query)
-
-        // 著者: 漢字/ひらがな/ローマ字の先頭一致
-        const authorMatch =
-          book.author.toLowerCase().startsWith(query) ||
-          book.reading.author.hiragana.startsWith(query) ||
-          book.reading.author.romaji.startsWith(query)
-
-        // サブタイトル: 漢字/ひらがな/ローマ字の先頭一致
-        const subtitleMatch = book.subtitle
-          ? book.subtitle.toLowerCase().startsWith(query) ||
-            (book.reading.subtitle?.hiragana.startsWith(query) ?? false) ||
-            (book.reading.subtitle?.romaji.startsWith(query) ?? false)
-          : false
-
-        return titleMatch || authorMatch || subtitleMatch
-      })
+    const query = normalize(searchQuery)
+    if (query) {
+      result = result.filter((book) =>
+        [
+          book.title,
+          book.author,
+          book.subtitle ?? '',
+          book.reading.title.hiragana,
+          book.reading.title.romaji,
+          book.reading.author.hiragana,
+          book.reading.author.romaji,
+          book.reading.subtitle?.hiragana ?? '',
+          book.reading.subtitle?.romaji ?? '',
+          ...(book.aliases ?? []),
+        ].some((text) => normalize(text).includes(query))
+      )
     }
 
     // Sort
@@ -77,7 +97,7 @@ export function Library() {
   }, [genre, searchQuery, sortType, sortOrder])
 
   const toggleSortOrder = () => {
-    setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+    setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
   }
 
   return (
@@ -149,6 +169,7 @@ export function Library() {
             </svg>
             <input
               type="text"
+              aria-label="タイトル・著者名で検索"
               placeholder="タイトル・著者名で検索..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -193,6 +214,7 @@ export function Library() {
             <div className="hidden sm:flex gap-2">
               <button
                 onClick={() => setSortType('number')}
+                aria-pressed={sortType === 'number'}
                 className={`px-4 py-2 text-sm rounded-lg border transition-all ${
                   sortType === 'number'
                     ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
@@ -203,6 +225,7 @@ export function Library() {
               </button>
               <button
                 onClick={() => setSortType('title')}
+                aria-pressed={sortType === 'title'}
                 className={`px-4 py-2 text-sm rounded-lg border transition-all ${
                   sortType === 'title'
                     ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
@@ -213,6 +236,7 @@ export function Library() {
               </button>
               <button
                 onClick={() => setSortType('year')}
+                aria-pressed={sortType === 'year'}
                 className={`px-4 py-2 text-sm rounded-lg border transition-all ${
                   sortType === 'year'
                     ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
@@ -303,7 +327,7 @@ export function Library() {
                     state={selectedInProgress ? { start: 'resume' } : undefined}
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
                   >
-                    {selectedInProgress ? '続きから読む' : '現代語訳を読む'}
+                    {selectedInProgress ? '続きから読む' : `${storyLabel(selectedBook)}を読む`}
                   </Link>
                 )}
                 {selectedInProgress && (

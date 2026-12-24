@@ -2,12 +2,17 @@ export interface Bookmark {
   chapterId: string
   // 章内の読了位置 (0〜1)。フォントサイズ等でレイアウトが変わっても位置がズレない
   ratio?: number
+  // 章内の何番目の段落の、どのあたりか (0〜1)。原文の開閉で章の高さが変わってもズレない
+  paragraph?: number
+  paragraphRatio?: number
   // 旧形式（絶対スクロール位置）。後方互換のため残す
   scrollY?: number
   // 本文データを読み込まずにロビーで表示するための章題
   chapterTitle?: string
   // 最後まで読み終えたか
   finished?: boolean
+  // 読み終えた本を読み返している途中か（読了の記録は残す）
+  rereading?: boolean
   // 最後に読んだ時刻（ロビーの「続きを読む」の選定に使う）
   updatedAt?: number
 }
@@ -44,9 +49,9 @@ export function saveBookmark(bookId: string, bookmark: Bookmark): void {
   }
 }
 
-// 読みかけのしおりがあるか（読み終えた本は含めない）
+// 読みかけのしおりがあるか（読み終えた本は、読み返している間だけ含める）
 export function isInProgress(bookmark: Bookmark | null | undefined): bookmark is Bookmark {
-  if (!bookmark || bookmark.finished) return false
+  if (!bookmark || (bookmark.finished && !bookmark.rereading)) return false
   if (typeof bookmark.ratio === 'number') return true
   // 旧形式
   return typeof bookmark.scrollY === 'number' && bookmark.scrollY > 100

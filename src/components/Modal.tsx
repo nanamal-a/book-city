@@ -1,4 +1,5 @@
 import { useEffect, useCallback, useRef } from 'react'
+import { useFocusTrap } from '../utils/useFocusTrap'
 
 interface ModalProps {
   isOpen: boolean
@@ -30,13 +31,7 @@ export function Modal({ isOpen, onClose, label, children }: ModalProps) {
     }
   }, [isOpen, handleKeyDown])
 
-  // 開いたらダイアログへフォーカスを移し、閉じたら元の要素へ戻す
-  useEffect(() => {
-    if (!isOpen) return
-    const previous = document.activeElement as HTMLElement | null
-    panelRef.current?.focus()
-    return () => previous?.focus()
-  }, [isOpen])
+  useFocusTrap(panelRef, isOpen)
 
   if (!isOpen) return null
 

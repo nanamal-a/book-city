@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { ErrorBoundary, ScrollToTop } from './components'
+import { ErrorBoundary, PageTitle, ScrollToTop } from './components'
 import {
   Library,
   Maihime,
@@ -47,6 +47,7 @@ function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
+      <PageTitle />
       <Suspense fallback={<StoryLoading />}>
         <Routes>
           <Route path="/" element={<Library />} />

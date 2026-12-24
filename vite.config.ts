@@ -10,7 +10,24 @@ export default defineConfig({
       // 本文データのチャンク（js）と画像も precache して通勤中などオフラインでも読めるようにする
       workbox: {
         globPatterns: ['**/*.{js,css,html,webp,png,svg,ico}'],
-        navigateFallback: 'index.html'
+        navigateFallback: 'index.html',
+        // 一度使ったフォントはオフラインでも使えるようにする
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'google-fonts-css' }
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts-files',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          }
+        ]
       },
       manifest: {
         name: 'Book City - Library',
@@ -22,6 +39,8 @@ export default defineConfig({
         background_color: '#f5f0e8',
         theme_color: '#B8860B',
         icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           {
             src: 'favicon.webp',
             sizes: '500x500',

@@ -89,7 +89,7 @@ function Paragraph({ text, original, originalLang, showOriginal, dividerClass }:
         <button
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="mt-1 py-1 text-xs text-gold hover:underline"
+          className="py-2 pr-4 text-xs opacity-70 hover:opacity-100 underline decoration-gold underline-offset-4"
         >
           {isOpen ? '原文を閉じる' : '原文を見る'}
         </button>

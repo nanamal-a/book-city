@@ -13,6 +13,7 @@ import {
 } from '../utils/readerSettings'
 import { BookmarkIcon } from '../components'
 import { ChapterBody } from '../components/ChapterBody'
+import { useFocusTrap } from '../utils/useFocusTrap'
 
 interface StoryReaderProps {
   storyData: StoryData
@@ -78,6 +79,27 @@ function formatMinutes(minutes: number): string {
   return `約${minutes}分`
 }
 
+// 「いま読んでいる行」にある段落を探す（段落は上から順に並んでいるので二分探索）
+function findReadingParagraph(root: ParentNode): { element: Element; index: number; ratio: number } | null {
+  const paragraphs = root.querySelectorAll('[data-p]')
+  let low = 0
+  let high = paragraphs.length - 1
+  let index = -1
+  while (low <= high) {
+    const middle = (low + high) >> 1
+    if (paragraphs[middle].getBoundingClientRect().top <= READING_LINE) {
+      index = middle
+      low = middle + 1
+    } else {
+      high = middle - 1
+    }
+  }
+  if (index < 0) return null
+  const element = paragraphs[index]
+  const { top, height } = element.getBoundingClientRect()
+  return { element, index, ratio: height > 0 ? Math.min(1, (READING_LINE - top) / height) : 0 }
+}
+
 // Group chapters into sections by their `section` field (preserves chapter order)
 function buildSections(chapters: StoryData['chapters']): Section[] {
   const sections: Section[] = []
@@ -119,6 +141,7 @@ function CollapsibleSection({
     <div className="mb-2">
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
         className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors text-sm font-medium ${
           hasActiveChapter
             ? 'bg-gold/10 text-gold'
@@ -148,7 +171,7 @@ function CollapsibleSection({
                 }`}
               >
                 {chapter.title.replace(section.title + ' ', '')}
-                <span className="ml-1.5 text-xs text-ink/30">{formatMinutes(chapterMinutes(chapter.content))}</span>
+                <span className="ml-1.5 text-xs text-ink/60">{formatMinutes(chapterMinutes(chapter.content))}</span>
               </button>
             </li>
           ))}
@@ -171,6 +194,11 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const autoSaveAllowed = useRef(false)
   // まだ保存していない最新の読書位置
   const unsaved = useRef<Bookmark | null>(null)
+  const mounted = useRef(true)
+  // 開いた時点ですでに読み終えていたか、いま読み終えたか
+  const finished = useRef({ before: !!getBookmark(storyData.bookId)?.finished, now: false })
+  const sidebarRef = useRef<HTMLElement>(null)
+  const bookmarkModalRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   // 設定変更の前に読んでいた段落（変更後に同じ位置へ戻すため）
   const anchor = useRef<{ element: Element; ratio: number } | null>(null)
@@ -195,12 +223,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
   const updateSettings = useCallback((patch: Partial<ReaderSettings>) => {
     // 読書位置の行にある段落を覚えておく
-    const paragraphs = document.querySelectorAll('main [data-p]')
-    for (const element of paragraphs) {
-      const { top, height } = element.getBoundingClientRect()
-      if (top > READING_LINE) break
-      anchor.current = { element, ratio: height > 0 ? Math.min(1, (READING_LINE - top) / height) : 0 }
-    }
+    anchor.current = findReadingParagraph(document)
     setSettings(prev => {
       const next = { ...prev, ...patch }
       saveReaderSettings(next)
@@ -218,16 +241,29 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   }, [settings])
 
   const scrollToBookmark = useCallback((bookmark: Bookmark) => {
-    const element = chapterRefs.current[bookmark.chapterId]
-    let top: number
-    if (element && typeof bookmark.ratio === 'number') {
-      // 章内割合から位置を再計算（レイアウト変更に強い）
-      top = element.offsetTop + bookmark.ratio * element.offsetHeight - READING_LINE
-    } else {
+    const locate = () => {
+      const chapter = chapterRefs.current[bookmark.chapterId]
+      const paragraph =
+        typeof bookmark.paragraph === 'number' ? chapter?.querySelectorAll('[data-p]')[bookmark.paragraph] : undefined
+      if (paragraph) {
+        const { top, height } = paragraph.getBoundingClientRect()
+        return window.scrollY + top + (bookmark.paragraphRatio ?? 0) * height - READING_LINE
+      }
+      if (chapter && typeof bookmark.ratio === 'number') {
+        // 段落の記録がないしおり
+        return chapter.offsetTop + bookmark.ratio * chapter.offsetHeight - READING_LINE
+      }
       // 旧形式のしおり
-      top = bookmark.scrollY ?? 0
+      return bookmark.scrollY ?? 0
     }
-    window.scrollTo(0, Math.max(0, top))
+    window.scrollTo(0, Math.max(0, locate()))
+
+    // あとからフォントが届くと行送りが変わる。まだ動かしていなければ合わせ直す
+    const restoredAt = window.scrollY
+    document.fonts?.ready.then(() => {
+      if (!mounted.current || Math.abs(window.scrollY - restoredAt) > 1) return
+      window.scrollTo(0, Math.max(0, locate()))
+    })
   }, [])
 
   // 開いたときの位置を決める
@@ -246,6 +282,16 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     }
     autoSaveAllowed.current = true
   }, [storyData.bookId, startMode, scrollToBookmark])
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  useFocusTrap(sidebarRef, isSidebarOpen)
+  useFocusTrap(bookmarkModalRef, showBookmarkModal)
 
   // Disable scroll when modal is open
   useEffect(() => {
@@ -299,7 +345,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       window.clearTimeout(saveTimer)
       if (!unsaved.current) return
       saveBookmark(storyData.bookId, unsaved.current)
-      setHasSaved(!unsaved.current.finished)
+      setHasSaved(isInProgress(unsaved.current))
       unsaved.current = null
     }
 
@@ -318,11 +364,17 @@ export function StoryReader({ storyData }: StoryReaderProps) {
         return
       }
       const end = endRef.current
+      if (end && window.scrollY + window.innerHeight >= end.offsetTop + 80) finished.current.now = true
+      const paragraph = findReadingParagraph(element)
       unsaved.current = {
         chapterId: chapter.id,
         chapterTitle: chapter.title,
         ratio: Math.min(1, Math.max(0, (position - element.offsetTop) / element.offsetHeight)),
-        finished: !!end && window.scrollY + window.innerHeight >= end.offsetTop + 80
+        paragraph: paragraph?.index,
+        paragraphRatio: paragraph?.ratio,
+        // 一度読み終えたら、上へ戻っても読了のままにする
+        finished: finished.current.before || finished.current.now,
+        rereading: finished.current.before && !finished.current.now
       }
       saveTimer = window.setTimeout(flush, 800)
     }
@@ -374,6 +426,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               onClick={() => { setShowBookmarkInfo(!showBookmarkInfo); setShowSettings(false) }}
               className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
               aria-label="しおりについて"
+              aria-expanded={showBookmarkInfo}
             >
               <BookmarkIcon className="w-6 h-6" filled={hasSaved} />
             </button>
@@ -381,6 +434,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               onClick={() => { setShowSettings(!showSettings); setShowBookmarkInfo(false) }}
               className="p-2 hover:bg-ink/5 rounded-lg transition-colors"
               aria-label="読書設定"
+              aria-expanded={showSettings}
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -511,8 +565,14 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-paper text-ink shadow-2xl z-50 transform transition-[transform,visibility] duration-300 ${
-          isSidebarOpen ? 'translate-x-0 visible' : 'translate-x-full invisible'
+        ref={sidebarRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="目次"
+        tabIndex={-1}
+        className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-paper text-ink shadow-2xl z-50 focus:outline-none transform duration-300 ${
+          // 開くときは即座に visible にする（フォーカスを移すため）。閉じるときだけ visibility も遅らせる
+          isSidebarOpen ? 'transition-transform translate-x-0 visible' : 'transition-[transform,visibility] translate-x-full invisible'
         }`}
       >
         <div className="h-full flex flex-col">
@@ -532,7 +592,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto p-4">
+          <nav className="flex-1 overflow-y-auto overscroll-contain p-4">
             {sections.length > 0 ? (
               // Render collapsible sections
               <div className="space-y-1">
@@ -560,7 +620,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                       }`}
                     >
                       {chapter.title}
-                      <span className="ml-1.5 text-xs text-ink/30">{formatMinutes(chapterMinutes(chapter.content))}</span>
+                      <span className="ml-1.5 text-xs text-ink/60">{formatMinutes(chapterMinutes(chapter.content))}</span>
                     </button>
                   </li>
                 ))}
@@ -671,6 +731,8 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           onClick={closeBookmarkModal}
         >
           <div
+            ref={bookmarkModalRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="続きから読みますか？"
