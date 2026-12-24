@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'Book City - Library',
         short_name: 'Book City',
-        description: '文学作品の感想と本文リーダー',
+        description: '名作の現代語訳と感想',
         lang: 'ja',
         start_url: '.',
         display: 'standalone',

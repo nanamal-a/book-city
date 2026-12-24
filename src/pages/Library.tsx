@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { BookItem, BookmarkIcon, Modal } from '../components'
-import { books, type Book } from '../data/books'
+import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 type SortType = 'number' | 'title' | 'year'
@@ -12,6 +12,7 @@ export function Library() {
   const [searchQuery, setSearchQuery] = useState('')
   const [sortType, setSortType] = useState<SortType>('number')
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc')
+  const [genre, setGenre] = useState<Genre | 'all'>('all')
   const [bookmarks, setBookmarks] = useState(getBookmarks)
 
   // リーダーは閉じるときにしおりを保存する。それは最初の描画より後なので読み直す
@@ -30,7 +31,7 @@ export function Library() {
   const selectedInProgress = !!selectedBook && isInProgress(bookmarks[selectedBook.id])
 
   const filteredAndSortedBooks = useMemo(() => {
-    let result = [...books]
+    let result = books.filter((book) => genre === 'all' || book.genre === genre)
 
     // Filter by search query (prefix match only)
     if (searchQuery.trim()) {
@@ -73,7 +74,7 @@ export function Library() {
     })
 
     return result
-  }, [searchQuery, sortType, sortOrder])
+  }, [genre, searchQuery, sortType, sortOrder])
 
   const toggleSortOrder = () => {
     setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
@@ -89,15 +90,15 @@ export function Library() {
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
           <p className="text-amber-200/50 text-sm tracking-[0.3em] uppercase mb-4">
-            Book Reviews
+            Classics in Modern Japanese
           </p>
           <h1 className="text-5xl md:text-7xl text-amber-100/90 tracking-wider mb-6 font-mincho">
             Library
           </h1>
           <p className="text-amber-200/60 text-sm max-w-md leading-relaxed">
-            時を越えて読み継がれる古典たち。
+            読みにくかったあの名作を、いまの言葉で。
             <br />
-            百年の時を経てなお、心を揺さぶる物語。
+            時を越えて読み継がれる物語を、現代語訳で。
           </p>
         </div>
 
@@ -153,6 +154,24 @@ export function Library() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-amber-200/5 border border-amber-200/20 rounded-lg text-amber-100 placeholder-amber-200/30 focus:outline-none focus:border-amber-200/40 transition-colors"
             />
+          </div>
+
+          {/* Genre Filter */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="ジャンルで絞り込む">
+            {(['all', 'classic', 'modern', 'world'] as const).map((value) => (
+              <button
+                key={value}
+                onClick={() => setGenre(value)}
+                aria-pressed={genre === value}
+                className={`px-4 py-2 text-sm rounded-full border transition-all ${
+                  genre === value
+                    ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
+                    : 'bg-transparent border-amber-200/20 text-amber-200/50 hover:border-amber-200/30'
+                }`}
+              >
+                {value === 'all' ? 'すべて' : GENRE_LABELS[value]}
+              </button>
+            ))}
           </div>
 
           {/* Sort Controls */}

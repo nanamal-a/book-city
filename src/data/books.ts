@@ -1,3 +1,11 @@
+export type Genre = 'classic' | 'modern' | 'world'
+
+export const GENRE_LABELS: Record<Genre, string> = {
+  classic: '古文',
+  modern: '近代',
+  world: '海外',
+}
+
 export interface Book {
   id: string
   number: string
@@ -8,6 +16,7 @@ export interface Book {
   // year が西暦の数字で始まらないときの並び替え用
   sortYear?: number
   description: string
+  genre: Genre
   path: string
   implemented: boolean
   // 本文リーダーがあるか（著作権が有効な作品は感想のみで false になる想定）
@@ -29,6 +38,7 @@ export const books: Book[] = [
     author: '太宰治',
     year: '1948',
     description: '人間の弱さと、それでも生きること',
+    genre: 'modern',
     path: '/ningen-shikkaku',
     implemented: true,
     hasStory: true,
@@ -45,6 +55,7 @@ export const books: Book[] = [
     author: '森鷗外',
     year: '1890',
     description: '異国の地で出会った、切ない恋の物語',
+    genre: 'modern',
     path: '/maihime',
     implemented: true,
     hasStory: true,
@@ -62,6 +73,7 @@ export const books: Book[] = [
     author: 'Dante',
     year: '1320',
     description: '地獄から天国へ、魂の旅路',
+    genre: 'world',
     path: '/divina-commedia',
     implemented: true,
     hasStory: true,
@@ -79,6 +91,7 @@ export const books: Book[] = [
     author: 'Goethe',
     year: '1808',
     description: '知識を求め、悪魔と契約した男',
+    genre: 'world',
     path: '/faust',
     implemented: true,
     hasStory: true,
@@ -95,6 +108,7 @@ export const books: Book[] = [
     author: '鴨長明',
     year: '1212',
     description: '災厄の世を離れ、小さな庵に暮らす',
+    genre: 'classic',
     path: '/hojoki',
     implemented: true,
     hasStory: true,
@@ -111,6 +125,7 @@ export const books: Book[] = [
     author: '中島敦',
     year: '1942',
     description: '虎になった詩人と、旧友との再会',
+    genre: 'modern',
     path: '/sangetsuki',
     implemented: true,
     hasStory: true,
@@ -128,6 +143,7 @@ export const books: Book[] = [
     year: '9世紀末頃',
     sortYear: 890,
     description: '月から来た姫と、残された人々',
+    genre: 'classic',
     path: '/taketori',
     implemented: true,
     hasStory: true,
