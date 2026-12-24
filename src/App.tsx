@@ -34,6 +34,8 @@ const CarolStory = lazyStory(() => import('./data/carolStory').then(m => m.carol
 const JekyllStory = lazyStory(() => import('./data/jekyllStory').then(m => m.jekyllStoryData))
 const UsherStory = lazyStory(() => import('./data/usherStory').then(m => m.usherStoryData))
 const OtsuStory = lazyStory(() => import('./data/otsuStory').then(m => m.otsuStoryData))
+const AliceStory = lazyStory(() => import('./data/aliceStory').then(m => m.aliceStoryData))
+const GojuStory = lazyStory(() => import('./data/gojuStory').then(m => m.gojuStoryData))
 
 function StoryLoading() {
   return (
@@ -77,6 +79,8 @@ function App() {
           <Route path="/jekyll/story" element={<JekyllStory />} />
           <Route path="/usher/story" element={<UsherStory />} />
           <Route path="/otsu/story" element={<OtsuStory />} />
+          <Route path="/alice/story" element={<AliceStory />} />
+          <Route path="/goju/story" element={<GojuStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>

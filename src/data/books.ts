@@ -429,6 +429,42 @@ export const books: Book[] = [
       author: { hiragana: 'ひぐちいちよう', romaji: 'higuchiichiyou' },
     },
   },
+  {
+    id: 'alice',
+    number: '23',
+    title: '不思議の国のアリス',
+    author: 'ルイス・キャロル',
+    year: '1865',
+    description: 'ウサギを追って、へんてこな世界へ',
+    genre: 'world',
+    path: '/alice',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Alice’s Adventures in Wonderland', 'Alice in Wonderland', 'Lewis Carroll'],
+    reading: {
+      title: { hiragana: 'ふしぎのくにのありす', romaji: 'fushiginokuninoarisu' },
+      author: { hiragana: 'るいすきゃろる', romaji: 'ruisukyaroru' },
+    },
+  },
+  {
+    id: 'goju',
+    number: '24',
+    title: '五重塔',
+    author: '幸田露伴',
+    year: '1892',
+    description: '名人ふたりが争う、ひとつの塔',
+    genre: 'modern',
+    path: '/goju',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'ごじゅうのとう', romaji: 'gojuunotou' },
+      author: { hiragana: 'こうだろはん', romaji: 'koudarohan' },
+    },
+  },
 ]
 
 export function storyLabel(book: Book): string {
