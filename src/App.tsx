@@ -19,6 +19,10 @@ const DivinaStory = lazyStory(() => import('./data/divinaCommediaStory').then(m 
 const HojokiStory = lazyStory(() => import('./data/hojokiStory').then(m => m.hojokiStoryData))
 const SangetsukiStory = lazyStory(() => import('./data/sangetsukiStory').then(m => m.sangetsukiStoryData))
 const TaketoriStory = lazyStory(() => import('./data/taketoriStory').then(m => m.taketoriStoryData))
+const TosaStory = lazyStory(() => import('./data/tosaStory').then(m => m.tosaStoryData))
+const JusanyaStory = lazyStory(() => import('./data/jusanyaStory').then(m => m.jusanyaStoryData))
+const OkuStory = lazyStory(() => import('./data/okuStory').then(m => m.okuStoryData))
+const TakekurabeStory = lazyStory(() => import('./data/takekurabeStory').then(m => m.takekurabeStoryData))
 
 function StoryLoading() {
   return (
@@ -46,6 +50,10 @@ function App() {
           <Route path="/hojoki/story" element={<HojokiStory />} />
           <Route path="/sangetsuki/story" element={<SangetsukiStory />} />
           <Route path="/taketori/story" element={<TaketoriStory />} />
+          <Route path="/tosa/story" element={<TosaStory />} />
+          <Route path="/jusanya/story" element={<JusanyaStory />} />
+          <Route path="/oku/story" element={<OkuStory />} />
+          <Route path="/takekurabe/story" element={<TakekurabeStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
