@@ -606,6 +606,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
               <ChapterBody
                 content={chapter.content}
                 original={chapter.original}
+                originalLang={storyData.originalLang}
                 isDialogue={storyData.isDialogue}
                 showOriginal={settings.showOriginal}
                 dividerClass={readerTheme.divider}

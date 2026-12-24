@@ -3,6 +3,7 @@ import { memo, useState } from 'react'
 interface ChapterBodyProps {
   content: string
   original?: string
+  originalLang?: string
   isDialogue?: boolean
   showOriginal: boolean
   dividerClass: string
@@ -71,9 +72,10 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
 }
 
 // 現代語訳の段落。原文があれば段落ごとに開閉できる
-function Paragraph({ text, original, showOriginal, dividerClass }: {
+function Paragraph({ text, original, originalLang, showOriginal, dividerClass }: {
   text: string
   original?: string
+  originalLang?: string
   showOriginal: boolean
   dividerClass: string
 }) {
@@ -93,7 +95,7 @@ function Paragraph({ text, original, showOriginal, dividerClass }: {
         </button>
       )}
       {original && isOriginalVisible && (
-        <p className={`mt-2 pl-4 border-l-2 font-mincho text-[0.9em] opacity-70 whitespace-pre-line ${dividerClass}`}>
+        <p lang={originalLang} className={`mt-2 pl-4 border-l-2 font-mincho text-[0.9em] opacity-70 whitespace-pre-line ${dividerClass}`}>
           {original}
         </p>
       )}
@@ -105,6 +107,7 @@ function Paragraph({ text, original, showOriginal, dividerClass }: {
 export const ChapterBody = memo(function ChapterBody({
   content,
   original,
+  originalLang,
   isDialogue,
   showOriginal,
   dividerClass,
@@ -119,6 +122,7 @@ export const ChapterBody = memo(function ChapterBody({
           key={index}
           text={paragraph.replace(/\*\*/g, '')}
           original={originals[index]}
+          originalLang={originalLang}
           showOriginal={showOriginal}
           dividerClass={dividerClass}
         />

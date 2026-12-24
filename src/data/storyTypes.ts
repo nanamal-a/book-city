@@ -19,6 +19,7 @@ export interface StoryData {
   chapters: Chapter[]
   sections?: Section[] // Optional grouped sections
   isDialogue?: boolean // For dialogue-style formatting (Faust)
+  originalLang?: string // 原文が日本語でないときの言語コード（'en'、'de' など）
   // 底本・出典の表示（本文の最後に出す）
   source?: { text: string; url?: string; urlLabel?: string }
 }
