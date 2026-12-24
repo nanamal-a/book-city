@@ -78,9 +78,14 @@ export function DivinaCommedia() {
 
       {/* Navigation */}
       <div className="container mx-auto px-6 py-4">
-        <Link to="/" className="text-ink/60 hover:text-ink text-sm transition-colors font-cormorant tracking-wider">
-          ← Libraryへ戻る
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link to="/" className="text-ink/60 hover:text-ink text-sm transition-colors font-cormorant tracking-wider">
+            ← Libraryへ戻る
+          </Link>
+          <Link to="/divina-commedia/story" className="text-ink/60 hover:text-ink text-sm transition-colors font-cormorant tracking-wider">
+            現代語訳を読む →
+          </Link>
+        </div>
       </div>
 
       {/* Introduction */}

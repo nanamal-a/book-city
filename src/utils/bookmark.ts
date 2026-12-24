@@ -4,6 +4,12 @@ export interface Bookmark {
   ratio?: number
   // 旧形式（絶対スクロール位置）。後方互換のため残す
   scrollY?: number
+  // 本文データを読み込まずにロビーで表示するための章題
+  chapterTitle?: string
+  // 最後まで読み終えたか
+  finished?: boolean
+  // 最後に読んだ時刻（ロビーの「続きを読む」の選定に使う）
+  updatedAt?: number
 }
 
 export type Bookmarks = Record<string, Bookmark>
@@ -30,20 +36,18 @@ export function getBookmark(bookId: string): Bookmark | null {
 
 export function saveBookmark(bookId: string, bookmark: Bookmark): void {
   const bookmarks = getBookmarks()
-  bookmarks[bookId] = bookmark
-  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks))
+  bookmarks[bookId] = { ...bookmark, updatedAt: Date.now() }
+  try {
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks))
+  } catch {
+    // プライベートモード等で保存できなくても読書は継続できる
+  }
 }
 
-export function hasBookmark(bookId: string): boolean {
-  const bookmark = getBookmark(bookId)
-  if (!bookmark) return false
+// 読みかけのしおりがあるか（読み終えた本は含めない）
+export function isInProgress(bookmark: Bookmark | null | undefined): bookmark is Bookmark {
+  if (!bookmark || bookmark.finished) return false
   if (typeof bookmark.ratio === 'number') return true
   // 旧形式
   return typeof bookmark.scrollY === 'number' && bookmark.scrollY > 100
-}
-
-export function deleteBookmark(bookId: string): void {
-  const bookmarks = getBookmarks()
-  delete bookmarks[bookId]
-  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks))
 }

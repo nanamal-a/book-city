@@ -3,7 +3,6 @@ import type { StoryData } from './storyTypes'
 export const divinaCommediaStoryData: StoryData = {
   bookId: 'divinaCommedia',
   bookTitle: '神曲 現代語訳（H.F.ケアリー英訳より）',
-  backPath: '/divina-commedia',
   chapters: [
   {
     "id": "divina-0",

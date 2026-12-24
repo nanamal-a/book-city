@@ -3,7 +3,6 @@ import type { StoryData } from './storyTypes'
 export const faustStoryData: StoryData = {
   bookId: 'faust',
   bookTitle: 'ファウスト 現代語訳',
-  backPath: '/faust',
   isDialogue: true,
   chapters: [
   {

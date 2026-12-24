@@ -1,8 +1,8 @@
-import { useState, useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { BookItem, Modal } from '../components'
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { BookItem, BookmarkIcon, Modal } from '../components'
 import { books, type Book } from '../data/books'
-import { hasBookmark } from '../utils/bookmark'
+import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 type SortType = 'number' | 'title' | 'year'
 type SortOrder = 'asc' | 'desc'
@@ -12,7 +12,22 @@ export function Library() {
   const [searchQuery, setSearchQuery] = useState('')
   const [sortType, setSortType] = useState<SortType>('number')
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc')
-  const navigate = useNavigate()
+  const [bookmarks, setBookmarks] = useState(getBookmarks)
+
+  // リーダーは閉じるときにしおりを保存する。それは最初の描画より後なので読み直す
+  useEffect(() => {
+    setBookmarks(getBookmarks())
+  }, [])
+
+  // 最後に読んでいた読みかけの1冊
+  const current = useMemo(
+    () =>
+      books
+        .filter((book) => book.hasStory && isInProgress(bookmarks[book.id]))
+        .sort((a, b) => (bookmarks[b.id].updatedAt ?? 0) - (bookmarks[a.id].updatedAt ?? 0))[0],
+    [bookmarks]
+  )
+  const selectedInProgress = !!selectedBook && isInProgress(bookmarks[selectedBook.id])
 
   const filteredAndSortedBooks = useMemo(() => {
     let result = [...books]
@@ -94,6 +109,26 @@ export function Library() {
 
       {/* Book List */}
       <section className="max-w-2xl mx-auto px-6 py-20">
+        {/* Continue Reading */}
+        {current && (
+          <Link
+            to={`${current.path}/story`}
+            state={{ start: 'resume' }}
+            className="mb-12 flex items-center gap-4 p-5 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 rounded-lg transition-all duration-300"
+          >
+            <BookmarkIcon className="w-7 h-7 shrink-0 text-amber-400" filled />
+            <span className="min-w-0">
+              <span className="block text-amber-200/60 text-xs tracking-wider mb-1">続きを読む</span>
+              <span className="block text-amber-100 truncate">
+                {current.title}
+                {bookmarks[current.id].chapterTitle && (
+                  <span className="ml-3 text-sm text-amber-200/60">{bookmarks[current.id].chapterTitle}</span>
+                )}
+              </span>
+            </span>
+          </Link>
+        )}
+
         {/* Search and Sort Controls */}
         <div className="mb-8 space-y-4">
           {/* Search Bar */}
@@ -200,8 +235,8 @@ export function Library() {
                 key={book.id}
                 book={book}
                 onClick={() => setSelectedBook(book)}
-                hasBookmark={hasBookmark(book.id)}
-                onBookmarkClick={() => navigate(`${book.path}/story`)}
+                inProgress={isInProgress(bookmarks[book.id])}
+                finished={bookmarks[book.id]?.finished}
               />
             ))
           ) : (
@@ -220,7 +255,7 @@ export function Library() {
       </footer>
 
       {/* Book Modal */}
-      <Modal isOpen={!!selectedBook} onClose={() => setSelectedBook(null)}>
+      <Modal isOpen={!!selectedBook} onClose={() => setSelectedBook(null)} label={selectedBook?.title ?? ''}>
         {selectedBook && (
           <div className="text-center">
             <p className="text-amber-200/40 text-xs tracking-widest mb-4">
@@ -243,22 +278,30 @@ export function Library() {
             </p>
             {selectedBook.implemented ? (
               <div className="flex flex-col items-center gap-3 max-w-[240px] mx-auto">
-                <Link
-                  to={selectedBook.path}
-                  className="w-full inline-flex items-center justify-center px-4 py-3 bg-amber-200/10 hover:bg-amber-200/20 border border-amber-200/30 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
-                >
-                  感想を読む
-                </Link>
                 {selectedBook.hasStory && (
                   <Link
                     to={`${selectedBook.path}/story`}
+                    state={selectedInProgress ? { start: 'resume' } : undefined}
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    書架へ向かう
+                    {selectedInProgress ? '続きから読む' : '現代語訳を読む'}
+                  </Link>
+                )}
+                {selectedInProgress && (
+                  <Link
+                    to={`${selectedBook.path}/story`}
+                    state={{ start: 'beginning' }}
+                    className="px-4 py-2 text-amber-200/60 hover:text-amber-100 text-sm transition-colors"
+                  >
+                    最初から読む
+                  </Link>
+                )}
+                {selectedBook.hasReview && (
+                  <Link
+                    to={selectedBook.path}
+                    className="px-4 py-2 text-amber-200/60 hover:text-amber-100 text-sm transition-colors"
+                  >
+                    感想を読む（ネタバレあり）
                   </Link>
                 )}
               </div>

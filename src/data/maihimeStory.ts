@@ -3,7 +3,6 @@ import type { StoryData } from './storyTypes'
 export const maihimeStoryData: StoryData = {
   bookId: 'maihime',
   bookTitle: '舞姫 現代語訳',
-  backPath: '/maihime',
   chapters: [
   {
     "id": "maihime-0",

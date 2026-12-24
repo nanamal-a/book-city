@@ -1,15 +1,22 @@
 # Library - Book Reviews
 
-古典文学の読書感想サイト。時を越えて読み継がれる名作たちへの感想を綴ります。
+古典文学を現代語訳で読み、感想を綴るサイト。ロビー（Library）→ 現代語訳 → 感想 → 次の一冊、の順に読めます。
 
 ## 収録作品
 
-| 作品 | 著者 | ステータス |
-|------|------|----------|
-| 舞姫 | 森鷗外 | 実装済み |
-| 神曲 | ダンテ | Coming Soon |
-| Faust | ゲーテ | Coming Soon |
-| 人間失格 | 太宰治 | Coming Soon |
+| 作品 | 著者 | 現代語訳 | 原文対訳 | 感想 |
+|------|------|:---:|:---:|:---:|
+| 人間失格 | 太宰治 | ○ | - | ○ |
+| 舞姫 | 森鷗外 | ○ | - | ○ |
+| 神曲 | ダンテ | ○ | - | ○ |
+| Faust | ゲーテ | ○ | - | ○ |
+| 方丈記 | 鴨長明 | ○ | ○ | - |
+
+## 作品の追加
+
+1. `src/data/<作品>Story.ts` に本文を置く（型は `storyTypes.ts`）。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
+2. `src/data/books.ts` に書誌情報を足す。感想ページがなければ `hasReview: false` にする。
+3. `src/App.tsx` に `lazyStory` で `/<作品>/story` のルートを足す。
 
 ## 技術スタック
 
@@ -44,35 +51,12 @@ npx wrangler pages deploy dist
 ## プロジェクト構成
 
 ```
-book-city/
-├── src/
-│   ├── main.tsx              # エントリーポイント
-│   ├── App.tsx               # ルーティング
-│   ├── index.css             # Tailwind + カスタムスタイル
-│   ├── components/           # 共通コンポーネント
-│   │   ├── BookItem.tsx      # 本リストアイテム
-│   │   ├── CharacterCard.tsx # キャラカード（感情ゲージ付き）
-│   │   ├── GaugeBar.tsx      # ゲージバー
-│   │   ├── Modal.tsx         # 汎用モーダル
-│   │   ├── BackToTop.tsx     # トップへ戻るボタン
-│   │   └── ScrollToTop.tsx   # ページ遷移時スクロールリセット
-│   ├── pages/                # ページコンポーネント
-│   │   ├── Library.tsx       # トップページ（本一覧）
-│   │   ├── Maihime.tsx       # 舞姫感想ページ
-│   │   └── ComingSoon.tsx    # 未実装ページ
-│   └── data/                 # データファイル
-│       ├── books.ts          # 本データ
-│       ├── characters.ts     # キャラクターデータ
-│       └── story.ts          # 現代語訳テキスト
-├── public/
-│   ├── favicon.webp          # ファビコン
-│   └── images/               # 画像ファイル
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── tailwind.config.js
-└── wrangler.jsonc            # Cloudflare Pages設定
+src/
+├── App.tsx       # ルーティング
+├── components/   # 共通コンポーネント（ChapterBody が本文の描画）
+├── pages/        # ロビー、本文リーダー（StoryReader）、感想ページ
+├── data/         # 書誌情報（books.ts）と本文（*Story.ts）
+└── utils/        # しおり、読書設定、本文の遅延読み込み
 ```
 
 ## 使用フォント

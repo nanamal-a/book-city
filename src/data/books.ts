@@ -10,6 +10,8 @@ export interface Book {
   implemented: boolean
   // 本文リーダーがあるか（著作権が有効な作品は感想のみで false になる想定）
   hasStory: boolean
+  // 感想ページがあるか（現代語訳だけ先に公開する作品は false）
+  hasReview: boolean
   reading: {
     title: { hiragana: string; romaji: string }
     author: { hiragana: string; romaji: string }
@@ -28,6 +30,7 @@ export const books: Book[] = [
     path: '/ningen-shikkaku',
     implemented: true,
     hasStory: true,
+    hasReview: true,
     reading: {
       title: { hiragana: 'にんげんしっかく', romaji: 'ningenshikkaku' },
       author: { hiragana: 'だざいおさむ', romaji: 'dazaiosamu' },
@@ -43,6 +46,7 @@ export const books: Book[] = [
     path: '/maihime',
     implemented: true,
     hasStory: true,
+    hasReview: true,
     reading: {
       title: { hiragana: 'まいひめ', romaji: 'maihime' },
       author: { hiragana: 'もりおうがい', romaji: 'moriougai' },
@@ -59,6 +63,7 @@ export const books: Book[] = [
     path: '/divina-commedia',
     implemented: true,
     hasStory: true,
+    hasReview: true,
     reading: {
       title: { hiragana: 'しんきょく', romaji: 'shinkyoku' },
       author: { hiragana: 'だんて', romaji: 'dante' },
@@ -75,9 +80,26 @@ export const books: Book[] = [
     path: '/faust',
     implemented: true,
     hasStory: true,
+    hasReview: true,
     reading: {
       title: { hiragana: 'ふぁうすと', romaji: 'faust' },
       author: { hiragana: 'げーて', romaji: 'goethe' },
+    },
+  },
+  {
+    id: 'hojoki',
+    number: '05',
+    title: '方丈記',
+    author: '鴨長明',
+    year: '1212',
+    description: '災厄の世を離れ、小さな庵に暮らす',
+    path: '/hojoki',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'ほうじょうき', romaji: 'houjouki' },
+      author: { hiragana: 'かものちょうめい', romaji: 'kamonochoumei' },
     },
   },
 ]

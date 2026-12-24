@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { ScrollToTop } from './components'
+import { ErrorBoundary, ScrollToTop } from './components'
 import {
   Library,
   Maihime,
@@ -9,20 +9,14 @@ import {
   Faust,
   DivinaCommedia,
 } from './pages'
+import { lazyStory } from './utils/lazyStory'
 
-// 本文データが重いストーリーページは遅延読み込みしてバンドルを分割する
-const MaihimeStoryPage = lazy(() =>
-  import('./pages/MaihimeStoryPage').then(m => ({ default: m.MaihimeStoryPage }))
-)
-const NingenStoryPage = lazy(() =>
-  import('./pages/NingenStoryPage').then(m => ({ default: m.NingenStoryPage }))
-)
-const FaustStoryPage = lazy(() =>
-  import('./pages/FaustStoryPage').then(m => ({ default: m.FaustStoryPage }))
-)
-const DivinaStoryPage = lazy(() =>
-  import('./pages/DivinaStoryPage').then(m => ({ default: m.DivinaStoryPage }))
-)
+// 本文データは重いので遅延読み込みしてバンドルを分割する
+const MaihimeStory = lazyStory(() => import('./data/maihimeStory').then(m => m.maihimeStoryData))
+const NingenStory = lazyStory(() => import('./data/ningenShikkakuStory').then(m => m.ningenShikkakuStoryData))
+const FaustStory = lazyStory(() => import('./data/faustStory').then(m => m.faustStoryData))
+const DivinaStory = lazyStory(() => import('./data/divinaCommediaStory').then(m => m.divinaCommediaStoryData))
+const HojokiStory = lazyStory(() => import('./data/hojokiStory').then(m => m.hojokiStoryData))
 
 function StoryLoading() {
   return (
@@ -34,23 +28,25 @@ function StoryLoading() {
 
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <ScrollToTop />
       <Suspense fallback={<StoryLoading />}>
         <Routes>
           <Route path="/" element={<Library />} />
           <Route path="/maihime" element={<Maihime />} />
-          <Route path="/maihime/story" element={<MaihimeStoryPage />} />
+          <Route path="/maihime/story" element={<MaihimeStory />} />
           <Route path="/ningen-shikkaku" element={<NingenShikkaku />} />
-          <Route path="/ningen-shikkaku/story" element={<NingenStoryPage />} />
+          <Route path="/ningen-shikkaku/story" element={<NingenStory />} />
           <Route path="/faust" element={<Faust />} />
-          <Route path="/faust/story" element={<FaustStoryPage />} />
+          <Route path="/faust/story" element={<FaustStory />} />
           <Route path="/divina-commedia" element={<DivinaCommedia />} />
-          <Route path="/divina-commedia/story" element={<DivinaStoryPage />} />
+          <Route path="/divina-commedia/story" element={<DivinaStory />} />
+          <Route path="/hojoki/story" element={<HojokiStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
+          <Route path="*" element={<ComingSoon />} />
         </Routes>
       </Suspense>
-    </>
+    </ErrorBoundary>
   )
 }
 
