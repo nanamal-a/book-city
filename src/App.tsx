@@ -27,6 +27,7 @@ const UgetsuStory = lazyStory(() => import('./data/ugetsuStory').then(m => m.uge
 const KofukuStory = lazyStory(() => import('./data/kofukuStory').then(m => m.kofukuStoryData))
 const KenjaStory = lazyStory(() => import('./data/kenjaStory').then(m => m.kenjaStoryData))
 const KuronekoStory = lazyStory(() => import('./data/kuronekoStory').then(m => m.kuronekoStoryData))
+const HenshinStory = lazyStory(() => import('./data/henshinStory').then(m => m.henshinStoryData))
 
 function StoryLoading() {
   return (
@@ -62,6 +63,7 @@ function App() {
           <Route path="/kofuku/story" element={<KofukuStory />} />
           <Route path="/kenja/story" element={<KenjaStory />} />
           <Route path="/kuroneko/story" element={<KuronekoStory />} />
+          <Route path="/henshin/story" element={<HenshinStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>

@@ -290,4 +290,21 @@ export const books: Book[] = [
       author: { hiragana: 'えどがーあらんぽー', romaji: 'edogaaaranpoo' },
     },
   },
+  {
+    id: 'henshin',
+    number: '16',
+    title: '変身',
+    author: 'カフカ',
+    year: '1915',
+    description: 'ある朝、虫になっていた男と家族',
+    genre: 'world',
+    path: '/henshin',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'へんしん', romaji: 'henshin' },
+      author: { hiragana: 'ふらんつかふか', romaji: 'furantsukafuka' },
+    },
+  },
 ]
