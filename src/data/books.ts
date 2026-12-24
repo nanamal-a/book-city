@@ -341,4 +341,21 @@ export const books: Book[] = [
       author: { hiragana: 'いずみきょうか', romaji: 'izumikyouka' },
     },
   },
+  {
+    id: 'carol',
+    number: '19',
+    title: 'クリスマス・キャロル',
+    author: 'ディケンズ',
+    year: '1843',
+    description: '守銭奴を訪ねる、三人の精霊',
+    genre: 'world',
+    path: '/carol',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'くりすますきゃろる', romaji: 'kurisumasukyaroru' },
+      author: { hiragana: 'ちゃーるずでぃけんず', romaji: 'chaaruzudikenzu' },
+    },
+  },
 ]
