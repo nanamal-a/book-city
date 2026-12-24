@@ -5,6 +5,8 @@ export interface Book {
   subtitle?: string
   author: string
   year: string
+  // year が西暦の数字で始まらないときの並び替え用
+  sortYear?: number
   description: string
   path: string
   implemented: boolean
@@ -100,6 +102,39 @@ export const books: Book[] = [
     reading: {
       title: { hiragana: 'ほうじょうき', romaji: 'houjouki' },
       author: { hiragana: 'かものちょうめい', romaji: 'kamonochoumei' },
+    },
+  },
+  {
+    id: 'sangetsuki',
+    number: '06',
+    title: '山月記',
+    author: '中島敦',
+    year: '1942',
+    description: '虎になった詩人と、旧友との再会',
+    path: '/sangetsuki',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'さんげつき', romaji: 'sangetsuki' },
+      author: { hiragana: 'なかじまあつし', romaji: 'nakajimaatsushi' },
+    },
+  },
+  {
+    id: 'taketori',
+    number: '07',
+    title: '竹取物語',
+    author: '作者不詳',
+    year: '9世紀末頃',
+    sortYear: 890,
+    description: '月から来た姫と、残された人々',
+    path: '/taketori',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'たけとりものがたり', romaji: 'taketorimonogatari' },
+      author: { hiragana: 'さくしゃふしょう', romaji: 'sakushafushou' },
     },
   },
 ]

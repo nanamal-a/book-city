@@ -17,6 +17,8 @@ const NingenStory = lazyStory(() => import('./data/ningenShikkakuStory').then(m 
 const FaustStory = lazyStory(() => import('./data/faustStory').then(m => m.faustStoryData))
 const DivinaStory = lazyStory(() => import('./data/divinaCommediaStory').then(m => m.divinaCommediaStoryData))
 const HojokiStory = lazyStory(() => import('./data/hojokiStory').then(m => m.hojokiStoryData))
+const SangetsukiStory = lazyStory(() => import('./data/sangetsukiStory').then(m => m.sangetsukiStoryData))
+const TaketoriStory = lazyStory(() => import('./data/taketoriStory').then(m => m.taketoriStoryData))
 
 function StoryLoading() {
   return (
@@ -42,6 +44,8 @@ function App() {
           <Route path="/divina-commedia" element={<DivinaCommedia />} />
           <Route path="/divina-commedia/story" element={<DivinaStory />} />
           <Route path="/hojoki/story" element={<HojokiStory />} />
+          <Route path="/sangetsuki/story" element={<SangetsukiStory />} />
+          <Route path="/taketori/story" element={<TaketoriStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>

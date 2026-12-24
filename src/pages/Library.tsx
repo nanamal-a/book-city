@@ -65,7 +65,7 @@ export function Library() {
       if (sortType === 'number') {
         comparison = parseInt(a.number) - parseInt(b.number)
       } else if (sortType === 'year') {
-        comparison = parseInt(a.year) - parseInt(b.year)
+        comparison = (a.sortYear ?? parseInt(a.year)) - (b.sortYear ?? parseInt(b.year))
       } else {
         comparison = a.title.localeCompare(b.title, 'ja')
       }
