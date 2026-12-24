@@ -358,4 +358,21 @@ export const books: Book[] = [
       author: { hiragana: 'ちゃーるずでぃけんず', romaji: 'chaaruzudikenzu' },
     },
   },
+  {
+    id: 'jekyll',
+    number: '20',
+    title: 'ジキル博士とハイド氏',
+    author: 'スティーヴンソン',
+    year: '1886',
+    description: '霧のロンドン、消えない男の影',
+    genre: 'world',
+    path: '/jekyll',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'じきるはかせとはいどし', romaji: 'jikiruhakasetohaidoshi' },
+      author: { hiragana: 'すてぃーゔんそん', romaji: 'sutiivunson' },
+    },
+  },
 ]
