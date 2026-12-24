@@ -222,4 +222,21 @@ export const books: Book[] = [
       author: { hiragana: 'ひぐちいちよう', romaji: 'higuchiichiyou' },
     },
   },
+  {
+    id: 'ugetsu',
+    number: '12',
+    title: '雨月物語',
+    author: '上田秋成',
+    year: '1776',
+    description: '死者と魔性が訪れる、九つの怪談',
+    genre: 'classic',
+    path: '/ugetsu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'うげつものがたり', romaji: 'ugetsumonogatari' },
+      author: { hiragana: 'うえだあきなり', romaji: 'uedaakinari' },
+    },
+  },
 ]

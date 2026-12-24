@@ -23,6 +23,7 @@ const TosaStory = lazyStory(() => import('./data/tosaStory').then(m => m.tosaSto
 const JusanyaStory = lazyStory(() => import('./data/jusanyaStory').then(m => m.jusanyaStoryData))
 const OkuStory = lazyStory(() => import('./data/okuStory').then(m => m.okuStoryData))
 const TakekurabeStory = lazyStory(() => import('./data/takekurabeStory').then(m => m.takekurabeStoryData))
+const UgetsuStory = lazyStory(() => import('./data/ugetsuStory').then(m => m.ugetsuStoryData))
 
 function StoryLoading() {
   return (
@@ -54,6 +55,7 @@ function App() {
           <Route path="/jusanya/story" element={<JusanyaStory />} />
           <Route path="/oku/story" element={<OkuStory />} />
           <Route path="/takekurabe/story" element={<TakekurabeStory />} />
+          <Route path="/ugetsu/story" element={<UgetsuStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
