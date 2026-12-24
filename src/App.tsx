@@ -1,6 +1,6 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { ScrollToTop } from './components'
+import { ErrorBoundary, PageTitle, ScrollToTop } from './components'
 import {
   Library,
   Maihime,
@@ -9,20 +9,31 @@ import {
   Faust,
   DivinaCommedia,
 } from './pages'
+import { lazyStory } from './utils/lazyStory'
 
-// 本文データが重いストーリーページは遅延読み込みしてバンドルを分割する
-const MaihimeStoryPage = lazy(() =>
-  import('./pages/MaihimeStoryPage').then(m => ({ default: m.MaihimeStoryPage }))
-)
-const NingenStoryPage = lazy(() =>
-  import('./pages/NingenStoryPage').then(m => ({ default: m.NingenStoryPage }))
-)
-const FaustStoryPage = lazy(() =>
-  import('./pages/FaustStoryPage').then(m => ({ default: m.FaustStoryPage }))
-)
-const DivinaStoryPage = lazy(() =>
-  import('./pages/DivinaStoryPage').then(m => ({ default: m.DivinaStoryPage }))
-)
+// 本文データは重いので遅延読み込みしてバンドルを分割する
+const MaihimeStory = lazyStory(() => import('./data/maihimeStory').then(m => m.maihimeStoryData))
+const NingenStory = lazyStory(() => import('./data/ningenShikkakuStory').then(m => m.ningenShikkakuStoryData))
+const FaustStory = lazyStory(() => import('./data/faustStory').then(m => m.faustStoryData))
+const DivinaStory = lazyStory(() => import('./data/divinaCommediaStory').then(m => m.divinaCommediaStoryData))
+const HojokiStory = lazyStory(() => import('./data/hojokiStory').then(m => m.hojokiStoryData))
+const SangetsukiStory = lazyStory(() => import('./data/sangetsukiStory').then(m => m.sangetsukiStoryData))
+const TaketoriStory = lazyStory(() => import('./data/taketoriStory').then(m => m.taketoriStoryData))
+const TosaStory = lazyStory(() => import('./data/tosaStory').then(m => m.tosaStoryData))
+const JusanyaStory = lazyStory(() => import('./data/jusanyaStory').then(m => m.jusanyaStoryData))
+const OkuStory = lazyStory(() => import('./data/okuStory').then(m => m.okuStoryData))
+const TakekurabeStory = lazyStory(() => import('./data/takekurabeStory').then(m => m.takekurabeStoryData))
+const UgetsuStory = lazyStory(() => import('./data/ugetsuStory').then(m => m.ugetsuStoryData))
+const KofukuStory = lazyStory(() => import('./data/kofukuStory').then(m => m.kofukuStoryData))
+const KenjaStory = lazyStory(() => import('./data/kenjaStory').then(m => m.kenjaStoryData))
+const KuronekoStory = lazyStory(() => import('./data/kuronekoStory').then(m => m.kuronekoStoryData))
+const HenshinStory = lazyStory(() => import('./data/henshinStory').then(m => m.henshinStoryData))
+const NigorieStory = lazyStory(() => import('./data/nigorieStory').then(m => m.nigorieStoryData))
+const KoyaStory = lazyStory(() => import('./data/koyaStory').then(m => m.koyaStoryData))
+const CarolStory = lazyStory(() => import('./data/carolStory').then(m => m.carolStoryData))
+const JekyllStory = lazyStory(() => import('./data/jekyllStory').then(m => m.jekyllStoryData))
+const UsherStory = lazyStory(() => import('./data/usherStory').then(m => m.usherStoryData))
+const OtsuStory = lazyStory(() => import('./data/otsuStory').then(m => m.otsuStoryData))
 
 function StoryLoading() {
   return (
@@ -34,23 +45,43 @@ function StoryLoading() {
 
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <ScrollToTop />
+      <PageTitle />
       <Suspense fallback={<StoryLoading />}>
         <Routes>
           <Route path="/" element={<Library />} />
           <Route path="/maihime" element={<Maihime />} />
-          <Route path="/maihime/story" element={<MaihimeStoryPage />} />
+          <Route path="/maihime/story" element={<MaihimeStory />} />
           <Route path="/ningen-shikkaku" element={<NingenShikkaku />} />
-          <Route path="/ningen-shikkaku/story" element={<NingenStoryPage />} />
+          <Route path="/ningen-shikkaku/story" element={<NingenStory />} />
           <Route path="/faust" element={<Faust />} />
-          <Route path="/faust/story" element={<FaustStoryPage />} />
+          <Route path="/faust/story" element={<FaustStory />} />
           <Route path="/divina-commedia" element={<DivinaCommedia />} />
-          <Route path="/divina-commedia/story" element={<DivinaStoryPage />} />
+          <Route path="/divina-commedia/story" element={<DivinaStory />} />
+          <Route path="/hojoki/story" element={<HojokiStory />} />
+          <Route path="/sangetsuki/story" element={<SangetsukiStory />} />
+          <Route path="/taketori/story" element={<TaketoriStory />} />
+          <Route path="/tosa/story" element={<TosaStory />} />
+          <Route path="/jusanya/story" element={<JusanyaStory />} />
+          <Route path="/oku/story" element={<OkuStory />} />
+          <Route path="/takekurabe/story" element={<TakekurabeStory />} />
+          <Route path="/ugetsu/story" element={<UgetsuStory />} />
+          <Route path="/kofuku/story" element={<KofukuStory />} />
+          <Route path="/kenja/story" element={<KenjaStory />} />
+          <Route path="/kuroneko/story" element={<KuronekoStory />} />
+          <Route path="/henshin/story" element={<HenshinStory />} />
+          <Route path="/nigorie/story" element={<NigorieStory />} />
+          <Route path="/koya/story" element={<KoyaStory />} />
+          <Route path="/carol/story" element={<CarolStory />} />
+          <Route path="/jekyll/story" element={<JekyllStory />} />
+          <Route path="/usher/story" element={<UsherStory />} />
+          <Route path="/otsu/story" element={<OtsuStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
+          <Route path="*" element={<ComingSoon />} />
         </Routes>
       </Suspense>
-    </>
+    </ErrorBoundary>
   )
 }
 

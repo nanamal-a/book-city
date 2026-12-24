@@ -30,9 +30,14 @@ export function NingenShikkaku() {
 
       {/* Navigation */}
       <div className="container mx-auto px-6 py-4">
-        <Link to="/" className="text-ningen-red hover:text-red-700 text-sm transition-colors font-gothic">
-          ← Libraryへ戻る
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link to="/" className="text-ningen-red hover:text-red-700 text-sm transition-colors font-gothic">
+            ← Libraryへ戻る
+          </Link>
+          <Link to="/ningen-shikkaku/story" className="text-ningen-red hover:text-red-700 text-sm transition-colors font-gothic">
+            現代語訳を読む →
+          </Link>
+        </div>
       </div>
 
       {/* Main Content */}

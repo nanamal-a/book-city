@@ -3,7 +3,6 @@ import type { StoryData } from './storyTypes'
 export const ningenShikkakuStoryData: StoryData = {
   bookId: 'ningenShikkaku',
   bookTitle: '人間失格 現代語訳',
-  backPath: '/ningen-shikkaku',
   chapters: [
   {
     "id": "chapter-0",
