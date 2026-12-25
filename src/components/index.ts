@@ -1,5 +1,3 @@
-export { GaugeBar } from './GaugeBar'
-export { CharacterCard } from './CharacterCard'
 export { BookItem } from './BookItem'
 export { BookSpine } from './BookSpine'
 export { BookSpread } from './BookSpread'

@@ -152,13 +152,38 @@
 
 ## 作品の追加
 
-1. `src/data/<作品>Story.ts` に本文を置く（型は `storyTypes.ts`）。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
-2. `src/data/books.ts` に書誌情報を足す。`genre` は `classic`（古文）/ `modern`（近代）/ `world`（海外）。感想ページがなければ `hasReview: false` にする。
-3. `src/App.tsx` に `lazyStory` で `/<作品>/story` のルートを足す。
-4. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。
-5. くだけた訳を付ける場合は `src/data/<作品>CasualStory.ts` に段落数をそろえて置き、`src/data/casual.ts` に登録する。
+作品の id を `<id>` とする。
 
-`npm run build` は、はじめに `tools/stories/check.mjs` で本文・段落の数・背表紙・ルートがそろっているかを確かめ、読了時間の目安（`src/data/minutes.ts`）を書き出す。そろっていなければそこで止まる。
+1. `src/content/stories/<id>Story.ts` に本文を置く。`export const <id>StoryData: StoryData` の形で、型は `src/data/storyTypes.ts`。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
+2. `src/data/books.ts` に書誌情報を足す。`genre` は `classic`（古文）/ `modern`（近代）/ `world`（海外）。感想ページがなければ `hasReview: false` にする。
+3. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。
+4. くだけた訳を付ける場合は `src/content/casual/<id>CasualStory.ts` に、段落数をそろえて置く（`export const <id>Casual: CasualText`）。
+
+ルートとくだけた訳の登録は、ファイル名から自動でできる。ファイル名の `Story` は、本文を端末にまとめて保存しないための目印（`vite.config.ts`）なので変えない。
+
+## フォルダ構成
+
+```
+src/
+├── content/            文章だけ
+│   ├── stories/        本文（<id>Story.ts）
+│   └── casual/         くだけた訳（<id>CasualStory.ts）
+├── data/               作品の一覧と型。minutes.ts と spines.ts は道具が書き出す
+├── pages/
+│   ├── Library.tsx     トップ
+│   ├── reader/         本文リーダー
+│   └── reviews/        感想ページ
+├── components/         ページをまたいで使う部品
+└── utils/
+tools/                  stories（本文の確認）、spines（背表紙）、fonts（書体）
+```
+
+## ビルドの前の確認
+
+`npm run build` は、はじめに次の2つを通す。だめならそこで止まる。
+
+- `npm run check:stories`：本文・段落の数・感想ページの抜粋がそろっているかを確かめ、読了時間の目安（`src/data/minutes.ts`）を書き出す。
+- `npm run check:types`：型を確かめる。`any`、`as`（`as const` は除く）、`!`、`@ts-ignore` は使えない。外から来る値は `unknown` で受けて、中身を確かめてから使う。
 
 ## 技術スタック
 

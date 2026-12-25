@@ -1,8 +1,8 @@
 export { Library } from './Library'
-export { Maihime } from './Maihime'
+export { Maihime } from './reviews/Maihime'
 export { ComingSoon } from './ComingSoon'
-export { NingenShikkaku } from './NingenShikkaku'
-export { Faust } from './Faust'
-export { DivinaCommedia } from './DivinaCommedia'
+export { NingenShikkaku } from './reviews/NingenShikkaku'
+export { Faust } from './reviews/Faust'
+export { DivinaCommedia } from './reviews/DivinaCommedia'
 // 本文リーダーは本文データ（数百KB〜）を抱えるため、ここから再エクスポートせず
-// App.tsx で lazyStory により動的インポートする（バンドル分割のため）
+// lazyStory により動的インポートする（バンドル分割のため）

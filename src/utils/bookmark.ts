@@ -1,57 +1,73 @@
+import type { BookId } from '../data/books'
+import { isRecord, readJson, writeJson } from './storage'
+
 export interface Bookmark {
   chapterId: string
   // 章内の読了位置 (0〜1)。フォントサイズ等でレイアウトが変わっても位置がズレない
-  ratio?: number
+  ratio?: number | undefined
   // 章内の何番目の段落の、どのあたりか (0〜1)。原文の開閉で章の高さが変わってもズレない
-  paragraph?: number
-  paragraphRatio?: number
+  paragraph?: number | undefined
+  paragraphRatio?: number | undefined
   // 台本形式の本文は行で数えているので、訳を切り替えると番号が変わる。
   // どちらの訳で読んだかと、両方の訳に共通する段落での位置も残す
-  casual?: boolean
-  block?: number
-  blockRatio?: number
+  casual?: boolean | undefined
+  block?: number | undefined
+  blockRatio?: number | undefined
   // 旧形式（絶対スクロール位置）。後方互換のため残す
-  scrollY?: number
+  scrollY?: number | undefined
   // 本文データを読み込まずにロビーで表示するための章題
-  chapterTitle?: string
+  chapterTitle?: string | undefined
   // 最後まで読み終えたか
-  finished?: boolean
+  finished?: boolean | undefined
   // 読み終えた本を読み返している途中か（読了の記録は残す）
-  rereading?: boolean
+  rereading?: boolean | undefined
   // 最後に読んだ時刻（ロビーの「続きを読む」の選定に使う）
-  updatedAt?: number
+  updatedAt?: number | undefined
 }
 
-export type Bookmarks = Record<string, Bookmark>
+type Bookmarks = Partial<Record<string, Bookmark>>
 
 const BOOKMARKS_KEY = 'bookmarks'
 
+const optionalNumber = (value: unknown) => (typeof value === 'number' ? value : undefined)
+const optionalBoolean = (value: unknown) => (typeof value === 'boolean' ? value : undefined)
+
+// 形の合わない項目だけを捨てる（しおり全体は捨てない）
+function parseBookmark(value: unknown): Bookmark | null {
+  if (!isRecord(value)) return null
+  return {
+    chapterId: typeof value.chapterId === 'string' ? value.chapterId : '',
+    ratio: optionalNumber(value.ratio),
+    paragraph: optionalNumber(value.paragraph),
+    paragraphRatio: optionalNumber(value.paragraphRatio),
+    casual: optionalBoolean(value.casual),
+    block: optionalNumber(value.block),
+    blockRatio: optionalNumber(value.blockRatio),
+    scrollY: optionalNumber(value.scrollY),
+    chapterTitle: typeof value.chapterTitle === 'string' ? value.chapterTitle : undefined,
+    finished: optionalBoolean(value.finished),
+    rereading: optionalBoolean(value.rereading),
+    updatedAt: optionalNumber(value.updatedAt)
+  }
+}
+
 export function getBookmarks(): Bookmarks {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '{}')
-    // JSON.parse('null') や '"text"' は throw せずに通るため、オブジェクト以外は捨てる
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return parsed
-    }
-    return {}
-  } catch {
-    return {}
+  const saved = readJson(BOOKMARKS_KEY)
+  if (!isRecord(saved)) return {}
+  const bookmarks: Bookmarks = {}
+  for (const [bookId, value] of Object.entries(saved)) {
+    const bookmark = parseBookmark(value)
+    if (bookmark) bookmarks[bookId] = bookmark
   }
+  return bookmarks
 }
 
-export function getBookmark(bookId: string): Bookmark | null {
-  const bookmarks = getBookmarks()
-  return bookmarks[bookId] || null
+export function getBookmark(bookId: BookId): Bookmark | null {
+  return getBookmarks()[bookId] ?? null
 }
 
-export function saveBookmark(bookId: string, bookmark: Bookmark): void {
-  const bookmarks = getBookmarks()
-  bookmarks[bookId] = { ...bookmark, updatedAt: Date.now() }
-  try {
-    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks))
-  } catch {
-    // プライベートモード等で保存できなくても読書は継続できる
-  }
+export function saveBookmark(bookId: BookId, bookmark: Bookmark): void {
+  writeJson(BOOKMARKS_KEY, { ...getBookmarks(), [bookId]: { ...bookmark, updatedAt: Date.now() } })
 }
 
 // 読みかけのしおりがあるか（読み終えた本は、読み返している間だけ含める）

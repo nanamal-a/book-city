@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { books } from '../data/books'
+import { books, storyLabel } from '../data/books'
 
 export function ComingSoon() {
   const { bookId } = useParams<{ bookId: string }>()
@@ -34,7 +34,7 @@ export function ComingSoon() {
             to={`${book.path}/story`}
             className="inline-block mb-4 px-8 py-3 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
           >
-            現代語訳を読む
+            {storyLabel(book)}を読む
           </Link>
         )}
         <Link

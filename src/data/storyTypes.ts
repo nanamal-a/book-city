@@ -1,4 +1,6 @@
-export interface Chapter {
+import type { BookId } from './books'
+
+interface Chapter {
   id: string
   title: string
   content: string
@@ -13,8 +15,11 @@ export interface Section {
   chapters: Chapter[]
 }
 
+// くだけた訳。章の id ごとに、ふつうの訳と段落（空行区切り）を1対1で対応させた本文を持つ
+export type CasualText = Record<string, string>
+
 export interface StoryData {
-  bookId: string // books.ts の id と一致させる
+  bookId: BookId
   bookTitle: string
   chapters: Chapter[]
   sections?: Section[] // Optional grouped sections

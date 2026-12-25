@@ -6,7 +6,7 @@ export const GENRE_LABELS: Record<Genre, string> = {
   world: '海外',
 }
 
-export interface Book {
+interface BookEntry {
   id: string
   number: string
   title: string
@@ -17,7 +17,7 @@ export interface Book {
   sortYear?: number
   description: string
   genre: Genre
-  path: string
+  path: `/${string}`
   implemented: boolean
   // 本文リーダーがあるか（著作権が有効な作品は感想のみで false になる想定）
   hasStory: boolean
@@ -26,7 +26,7 @@ export interface Book {
   // 本文の呼び名。省略時は「現代語訳」
   storyLabel?: string
   // 検索用の別名（原題・原綴・著者のフルネームなど）
-  aliases?: string[]
+  aliases?: readonly string[]
   reading: {
     title: { hiragana: string; romaji: string }
     author: { hiragana: string; romaji: string }
@@ -34,7 +34,7 @@ export interface Book {
   }
 }
 
-export const books: Book[] = [
+const entries = [
   {
     id: 'ningenShikkaku',
     number: '01',
@@ -2648,7 +2648,16 @@ export const books: Book[] = [
       author: { hiragana: 'ふじわらのみちつなのはは', romaji: 'fujiwaranomichitsunanohaha' },
     },
   },
-]
+] as const satisfies readonly BookEntry[]
+
+// 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う
+export type BookId = (typeof entries)[number]['id']
+
+export interface Book extends BookEntry {
+  id: BookId
+}
+
+export const books: readonly Book[] = entries
 
 export function storyLabel(book: Book): string {
   return book.storyLabel ?? '現代語訳'

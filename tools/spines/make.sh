@@ -12,7 +12,7 @@ done
 python3 - <<'P'
 import re, json, os
 s = open('src/data/books.ts').read()
-s = s[s.index('export const books'):]
+s = s[s.index('const entries = ['):]
 g = lambda b, k: (re.search(rf"^    {k}: '([^']*)'", b, re.M) or [0, ''])[1]
 json.dump([{k: g(b, k) for k in ('id', 'title', 'author', 'genre')} for b in re.split(r'\n  \{\n', s)[1:]],
           open(os.environ['SPINE_TMP'] + '/books.json', 'w'), ensure_ascii=False)

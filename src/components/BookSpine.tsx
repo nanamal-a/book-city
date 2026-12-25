@@ -5,8 +5,8 @@ import { spineSizes } from '../data/spines'
 interface BookSpineProps {
   book: Book
   onClick: () => void
-  inProgress?: boolean
-  finished?: boolean
+  inProgress: boolean
+  finished: boolean | undefined
   // 棚の最初に見えている本か（画像を先に読む）
   first?: boolean
 }
@@ -20,7 +20,7 @@ export function BookSpine({ book, onClick, inProgress, finished, first }: BookSp
 
   return (
     <button type="button" onClick={onClick} aria-label={`${title}（${author}、${year}）${state}`} className="spine">
-      {size && !failed ? (
+      {!failed ? (
         <img
           src={`/images/spines/${id}.webp`}
           width={size[0]}

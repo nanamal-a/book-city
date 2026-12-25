@@ -1,3 +1,5 @@
+import { isRecord, readJson, writeJson } from './storage'
+
 export type ReaderFontSize = 'sm' | 'md' | 'lg'
 export type ReaderLineHeight = 'compact' | 'normal' | 'loose'
 export type ReaderTheme = 'paper' | 'sepia' | 'dark'
@@ -14,7 +16,7 @@ export interface ReaderSettings {
 
 const SETTINGS_KEY = 'readerSettings'
 
-export const defaultReaderSettings: ReaderSettings = {
+const DEFAULTS: ReaderSettings = {
   fontSize: 'md',
   lineHeight: 'normal',
   theme: 'paper',
@@ -22,30 +24,27 @@ export const defaultReaderSettings: ReaderSettings = {
   casual: false
 }
 
-const FONT_SIZES: ReaderFontSize[] = ['sm', 'md', 'lg']
-const LINE_HEIGHTS: ReaderLineHeight[] = ['compact', 'normal', 'loose']
-const THEMES: ReaderTheme[] = ['paper', 'sepia', 'dark']
+const FONT_SIZES: readonly ReaderFontSize[] = ['sm', 'md', 'lg']
+const LINE_HEIGHTS: readonly ReaderLineHeight[] = ['compact', 'normal', 'loose']
+const THEMES: readonly ReaderTheme[] = ['paper', 'sepia', 'dark']
+
+// 保存されていた値が選択肢にあればそれを、なければ初期値を使う
+function pick<T>(options: readonly T[], saved: unknown, fallback: T): T {
+  return options.find((option) => option === saved) ?? fallback
+}
 
 export function loadReaderSettings(): ReaderSettings {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
-    if (!parsed || typeof parsed !== 'object') return { ...defaultReaderSettings }
-    return {
-      fontSize: FONT_SIZES.includes(parsed.fontSize) ? parsed.fontSize : defaultReaderSettings.fontSize,
-      lineHeight: LINE_HEIGHTS.includes(parsed.lineHeight) ? parsed.lineHeight : defaultReaderSettings.lineHeight,
-      theme: THEMES.includes(parsed.theme) ? parsed.theme : defaultReaderSettings.theme,
-      showOriginal: parsed.showOriginal === true,
-      casual: parsed.casual === true
-    }
-  } catch {
-    return { ...defaultReaderSettings }
+  const saved = readJson(SETTINGS_KEY)
+  if (!isRecord(saved)) return DEFAULTS
+  return {
+    fontSize: pick(FONT_SIZES, saved.fontSize, DEFAULTS.fontSize),
+    lineHeight: pick(LINE_HEIGHTS, saved.lineHeight, DEFAULTS.lineHeight),
+    theme: pick(THEMES, saved.theme, DEFAULTS.theme),
+    showOriginal: saved.showOriginal === true,
+    casual: saved.casual === true
   }
 }
 
 export function saveReaderSettings(settings: ReaderSettings): void {
-  try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
-  } catch {
-    // プライベートモード等で保存できなくても読書は継続できる
-  }
+  writeJson(SETTINGS_KEY, settings)
 }

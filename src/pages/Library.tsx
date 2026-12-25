@@ -6,7 +6,8 @@ import { casualEditions } from '../data/casual'
 import { bookMinutes } from '../data/minutes'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
-type SortType = 'number' | 'title' | 'year' | 'length'
+const SORT_LABELS = { year: '年代順', length: '長さ順', title: '題名順', number: '追加順' }
+type SortType = keyof typeof SORT_LABELS
 type SortOrder = 'asc' | 'desc'
 
 const GENRES: Genre[] = ['classic', 'modern', 'world']
@@ -23,11 +24,11 @@ function normalize(text: string): string {
 }
 
 // 本から戻ってきたときに絞り込みが消えないよう、タブを閉じるまで覚えておく
-function useSessionState<T extends string>(key: string, initial: T, isValid: (value: string) => boolean) {
+function useSessionState<T extends string>(key: string, initial: T, isValid: (value: string) => value is T) {
   const [value, setValue] = useState<T>(() => {
     try {
       const saved = sessionStorage.getItem(key)
-      return saved !== null && isValid(saved) ? (saved as T) : initial
+      return saved !== null && isValid(saved) ? saved : initial
     } catch {
       return initial
     }
@@ -42,17 +43,23 @@ function useSessionState<T extends string>(key: string, initial: T, isValid: (va
   return [value, setValue] as const
 }
 
+const isSortType = (value: string): value is SortType => value in SORT_LABELS
+const isSortOrder = (value: string): value is SortOrder => value === 'asc' || value === 'desc'
+const isGenre = (value: string): value is Genre | 'all' => value === 'all' || value in GENRE_LABELS
+const isSwitch = (value: string): value is '' | 'on' => value === '' || value === 'on'
+const isText = (value: string): value is string => typeof value === 'string'
+
 // 本から戻ってきたときに、ページと各棚を元の位置に戻す（再読み込みしたら忘れる）
 const lastPosition: { page: number; shelves: Partial<Record<Genre, number>> } = { page: 0, shelves: {} }
 
 export function Library() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null)
-  const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', () => true)
-  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', (v) => ['number', 'title', 'year', 'length'].includes(v))
-  const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', (v) => v === 'asc' || v === 'desc')
-  const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', (v) => v === 'all' || v in GENRE_LABELS)
-  const [short, setShort] = useSessionState<'' | 'on'>('library.short', '', (v) => v === '' || v === 'on')
-  const [casual, setCasual] = useSessionState<'' | 'on'>('library.casual', '', (v) => v === '' || v === 'on')
+  const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', isText)
+  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', isSortType)
+  const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', isSortOrder)
+  const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', isGenre)
+  const [short, setShort] = useSessionState<'' | 'on'>('library.short', '', isSwitch)
+  const [casual, setCasual] = useSessionState<'' | 'on'>('library.casual', '', isSwitch)
   const [bookmarks, setBookmarks] = useState(getBookmarks)
   const [searchOpen, setSearchOpen] = useState(searchQuery !== '')
   const searchRef = useRef<HTMLInputElement>(null)
@@ -88,7 +95,7 @@ export function Library() {
     () =>
       books
         .filter((book) => book.hasStory && isInProgress(bookmarks[book.id]))
-        .sort((a, b) => (bookmarks[b.id].updatedAt ?? 0) - (bookmarks[a.id].updatedAt ?? 0))[0],
+        .sort((a, b) => (bookmarks[b.id]?.updatedAt ?? 0) - (bookmarks[a.id]?.updatedAt ?? 0))[0],
     [bookmarks]
   )
   const closeBook = useCallback(() => setSelectedBook(null), [])
@@ -126,7 +133,7 @@ export function Library() {
       } else if (sortType === 'year') {
         comparison = (a.sortYear ?? parseInt(a.year)) - (b.sortYear ?? parseInt(b.year))
       } else if (sortType === 'length') {
-        comparison = (bookMinutes[a.id] ?? 0) - (bookMinutes[b.id] ?? 0)
+        comparison = bookMinutes[a.id] - bookMinutes[b.id]
       } else {
         comparison = a.title.localeCompare(b.title, 'ja')
       }
@@ -190,8 +197,8 @@ export function Library() {
               <span className="block text-amber-400/90 text-xs tracking-widest mb-1">続きを読む</span>
               <span className="block text-lg text-amber-100 truncate">
                 {current.title}
-                {bookmarks[current.id].chapterTitle && (
-                  <span className="ml-3 text-sm text-amber-200/60">{bookmarks[current.id].chapterTitle}</span>
+                {bookmarks[current.id]?.chapterTitle && (
+                  <span className="ml-3 text-sm text-amber-200/60">{bookmarks[current.id]?.chapterTitle}</span>
                 )}
               </span>
             </span>
@@ -223,14 +230,13 @@ export function Library() {
           <div className="flex items-center text-amber-200/70">
             <select
               value={sortType}
-              onChange={(e) => setSortType(e.target.value as SortType)}
+              onChange={(e) => { if (isSortType(e.target.value)) setSortType(e.target.value) }}
               aria-label="並び替え"
               className="h-11 appearance-none bg-transparent text-sm text-right cursor-pointer hover:text-amber-100 transition-colors"
             >
-              <option value="year" className="bg-stone-900 text-amber-100">年代順</option>
-              <option value="length" className="bg-stone-900 text-amber-100">長さ順</option>
-              <option value="title" className="bg-stone-900 text-amber-100">題名順</option>
-              <option value="number" className="bg-stone-900 text-amber-100">追加順</option>
+              {Object.entries(SORT_LABELS).map(([value, label]) => (
+                <option key={value} value={value} className="bg-stone-900 text-amber-100">{label}</option>
+              ))}
             </select>
             <button
               type="button"
