@@ -157,9 +157,9 @@
 1. `src/content/stories/<id>Story.ts` に本文を置く。`export const <id>StoryData: StoryData` の形で、型は `src/data/storyTypes.ts`。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
 2. `src/data/books.ts` に書誌情報を足す。`genre` は `classic`（古文）/ `modern`（近代）/ `world`（海外）。感想ページがなければ `hasReview: false` にする。
 3. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。
-4. くだけた訳を付ける場合は `src/content/casual/<id>CasualStory.ts` に、段落数をそろえて置く（`export const <id>Casual: CasualText`）。
+4. やさしい訳を付ける場合は `src/content/casual/<id>CasualStory.ts` に、段落数をそろえて置く（`export const <id>Casual: CasualText`）。
 
-ルートとくだけた訳の登録は、ファイル名から自動でできる。ファイル名の `Story` は、本文を端末にまとめて保存しないための目印（`vite.config.ts`）なので変えない。
+ルートとやさしい訳の登録は、ファイル名から自動でできる。ファイル名の `Story` は、本文を端末にまとめて保存しないための目印（`vite.config.ts`）なので変えない。
 
 ## フォルダ構成
 
@@ -167,7 +167,7 @@
 src/
 ├── content/            文章だけ
 │   ├── stories/        本文（<id>Story.ts）
-│   └── casual/         くだけた訳（<id>CasualStory.ts）
+│   └── casual/         やさしい訳（<id>CasualStory.ts）
 ├── data/               作品の一覧と型。minutes.ts と spines.ts は道具が書き出す
 ├── pages/
 │   ├── Library.tsx     トップ

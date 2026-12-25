@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『和泉式部日記』のくだけた訳
+// 『和泉式部日記』のやさしい訳
 export const izumiCasual: CasualText = {
   'izumi-0': `人を好きになっても、夢よりもはかなく終わってしまう。それを嘆きながら日を送っているうちに、いつのまにか四月の十日過ぎになっていた。
 前の年に、女は恋人の宮、為尊親王を亡くしていた。

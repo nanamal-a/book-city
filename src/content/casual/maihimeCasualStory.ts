@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『舞姫』のくだけた訳
+// 『舞姫』のやさしい訳
 export const maihimeCasual: CasualText = {
   'maihime-0': `石炭の積みこみは、もう終わった。船の中等室のテーブルのまわりは、しんと静かだ。電灯ばかりがやけに明るくて、かえってむなしい。毎晩ここに集まってくるトランプ仲間も、今夜は陸のホテルに泊まっている。船に残っているのは、ぼくひとりだ。
 

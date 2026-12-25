@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『星あかり』のくだけた訳
+// 『星あかり』のやさしい訳
 export const hoshiCasual: CasualText = {
   'hoshi-0': `どうしてそんなことをしたのかと聞かれても、理由はない。倒れていた墓石を引きずってきて、二つほど重ねて、踏み台にした。
 その上に乗って、雨戸の合わせ目の上のほうを、ガタガタ動かしてみる。開きそうにもない。

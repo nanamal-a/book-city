@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『海城発電』のくだけた訳
+// 『海城発電』のやさしい訳
 export const kaijoCasual: CasualText = {
   'kaijo-0': `「わたしも、じつは白状しようと思ったんです」
 そう言って、ひとりの男が、静かに左右を見まわした。赤十字社の看護員だ。戦場で、けが人や病人の世話をするのが仕事である。制服は汚れて、垢がついている。

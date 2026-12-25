@@ -15,7 +15,7 @@ export interface Section {
   chapters: Chapter[]
 }
 
-// くだけた訳。章の id ごとに、ふつうの訳と段落（空行区切り）を1対1で対応させた本文を持つ
+// やさしい訳。章の id ごとに、ふつうの訳と段落（空行区切り）を1対1で対応させた本文を持つ
 export type CasualText = Record<string, string>
 
 export interface StoryData {

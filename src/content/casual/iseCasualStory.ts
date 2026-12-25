@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『伊勢物語』のくだけた訳
+// 『伊勢物語』のやさしい訳
 export const iseCasual: CasualText = {
   'ise-0': `昔、男がいた。
 大人になる儀式をすませたばかりのころ、奈良の古い都の、春日の里へ狩りに出かけた。そこに家の領地があったのだ。

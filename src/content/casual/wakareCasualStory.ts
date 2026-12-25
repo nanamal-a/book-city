@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『わかれ道』のくだけた訳
+// 『わかれ道』のやさしい訳
 export const wakareCasual: CasualText = {
   'wakare-0': `「お京さん、いますか」
 窓の外に来て、ことこと、羽目板をたたく音がする。

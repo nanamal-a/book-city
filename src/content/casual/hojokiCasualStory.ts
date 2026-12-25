@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『方丈記』のくだけた訳
+// 『方丈記』のやさしい訳
 export const hojokiCasual: CasualText = {
   'hojoki-0': `川はいつも流れている。とぎれることがない。でも、いま目の前を流れている水は、さっきの水ではない。
 流れのゆるい所には泡が浮かぶ。こっちで消えたかと思うと、あっちでまた生まれる。ずっとそのまま残っている泡なんて、ひとつもない。

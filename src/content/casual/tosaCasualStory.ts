@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『土佐日記』のくだけた訳
+// 『土佐日記』のやさしい訳
 export const tosaCasual: CasualText = {
   'tosa-0': `日記というものは、男の人が書くものらしい。それを、女のわたしも書いてみようと思う。
 ある年、まあ承平四年のことなのだけれど、その十二月二十一日、夜の八時ごろに旅立った。そのときのことを、少しだけ書いておく。

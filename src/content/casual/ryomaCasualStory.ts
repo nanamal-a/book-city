@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『龍馬の手紙』のくだけた訳
+// 『龍馬の手紙』のやさしい訳
 export const ryomaCasual: CasualText = {
   'ryoma-0': `この手紙を持って行く者に、「この前、船の大回しで送った荷物は、どこへ届けたらいいかわからん」なんて言ったらいかんぞよ。
 あれは、この勇の荷物なんだから。「手紙は龍馬から来たけれど、まちがいだった」とでも言っておいてくれ。

@@ -294,7 +294,7 @@ export function Library() {
           {(
             [
               [`${SHORT_MINUTES}分以内`, short, setShort],
-              ['くだけた訳あり', casual, setCasual],
+              ['やさしい訳あり', casual, setCasual],
             ] as const
           ).map(([label, value, setValue]) => (
             <button

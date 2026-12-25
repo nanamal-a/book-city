@@ -10,7 +10,7 @@ export interface ReaderSettings {
   theme: ReaderTheme
   // 対訳のある作品で、原文を最初からすべて開いておくか
   showOriginal: boolean
-  // くだけた訳のある作品で、そちらを読むか
+  // やさしい訳のある作品で、そちらを読むか
   casual: boolean
 }
 

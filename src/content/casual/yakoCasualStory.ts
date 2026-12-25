@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『夜行巡査』のくだけた訳
+// 『夜行巡査』のやさしい訳
 export const yakoCasual: CasualText = {
   'yako-0': `「なあ爺さん、おめえ、どこのもんだい」
 職人らしい若い男が、そばにいた人力車引きの老人に声をかけた。老人は五十をとっくに過ぎて、もうじき六十に手が届きそうだ。腹が減っているのか、弱々しい声で、寒さに震えながら答えた。

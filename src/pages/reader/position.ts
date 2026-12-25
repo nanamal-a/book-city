@@ -25,7 +25,7 @@ export function findReadingParagraph(root: ParentNode): { element: Element; inde
   return { element, index, ratio: height > 0 ? Math.min(1, (READING_LINE - top) / height) : 0 }
 }
 
-// ふつうの訳とくだけた訳に共通の段落（data-b）の、上端と高さ
+// ふつうの訳とやさしい訳に共通の段落（data-b）の、上端と高さ
 export function measureBlock(section: ParentNode, block: number): { top: number; height: number } | null {
   const lines = section.querySelectorAll(`[data-b="${block}"]`)
   const first = lines[0]

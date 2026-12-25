@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『大つごもり』のくだけた訳
+// 『大つごもり』のやさしい訳
 export const otsuCasual: CasualText = {
   'otsu-0': `井戸は、二十メートルあまりの綱を滑車でたぐる、深い井戸だ。台所は北向きで、十二月のから風が、ひゅうひゅう吹きぬける。
 「うう、寒い。たまらない」

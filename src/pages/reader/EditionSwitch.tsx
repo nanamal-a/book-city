@@ -4,7 +4,7 @@ interface EditionSwitchProps {
   onSelect: (casual: boolean) => void
 }
 
-// ふつうの訳とくだけた訳の切り替え
+// ふつうの訳とやさしい訳の切り替え
 export function EditionSwitch({ casual: current, hasFailed, onSelect }: EditionSwitchProps) {
   return (
     <div className="mt-4 mb-12 text-sm leading-relaxed">
@@ -19,16 +19,16 @@ export function EditionSwitch({ casual: current, hasFailed, onSelect }: EditionS
               current === casual ? 'border-gold' : 'border-transparent opacity-60 hover:opacity-100'
             }`}
           >
-            {casual ? 'くだけた訳' : 'ふつうの訳'}
+            {casual ? 'やさしい訳' : 'ふつうの訳'}
           </button>
         ))}
       </div>
       <p className="mt-2 text-xs opacity-60" role="status">
         {current && hasFailed
-          ? 'くだけた訳を読み込めませんでした。電波のよい所で開き直してください。'
+          ? 'やさしい訳を読み込めませんでした。電波のよい所で開き直してください。'
           : current
             ? null
-            : 'むずかしく感じたら「くだけた訳」へ。いつでも切り替えられます。'}
+            : 'むずかしく感じたら「やさしい訳」へ。いつでも切り替えられます。'}
       </p>
     </div>
   )

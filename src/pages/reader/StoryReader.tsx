@@ -83,7 +83,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const hasOriginal = useMemo(() => storyData.chapters.some(c => c.original), [storyData])
   const readerTheme = READER_THEMES[settings.theme]
 
-  // くだけた訳。選んだときに読み込み、届くまではふつうの訳を出しておく
+  // やさしい訳。選んだときに読み込み、届くまではふつうの訳を出しておく
   const casualEdition = casualEditions[storyData.bookId]
   const [casualText, setCasualText] = useState<CasualText | null>(null)
   const [casualFailed, setCasualFailed] = useState(false)

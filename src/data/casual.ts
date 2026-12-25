@@ -1,7 +1,7 @@
 import { books, type BookId } from './books'
 import type { CasualText } from './storyTypes'
 
-// src/content/casual にファイルを置けば、くだけた訳のある作品になる。選んだときに読み込む
+// src/content/casual にファイルを置けば、やさしい訳のある作品になる。選んだときに読み込む
 const modules = import.meta.glob<Record<string, CasualText>>('../content/casual/*CasualStory.ts')
 
 export const casualEditions: Partial<Record<BookId, () => Promise<CasualText>>> = {}
@@ -11,7 +11,7 @@ for (const { id } of books) {
   if (!load) continue
   casualEditions[id] = async () => {
     const text = (await load())[`${id}Casual`]
-    if (!text) throw new Error(`${id}: くだけた訳がない`)
+    if (!text) throw new Error(`${id}: やさしい訳がない`)
     return text
   }
 }

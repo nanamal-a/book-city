@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『文づかひ』のくだけた訳
+// 『文づかひ』のやさしい訳
 export const fumiCasual: CasualText = {
   'fumi-0': `ある宮さまが、東京の星が岡茶寮で、ドイツにゆかりのある人の会を開いたときのことだ。洋行帰りの将校たちが、順番に自分の思い出を話していた。
 「今夜はきみの話を聞く番だよ。殿下もお待ちかねだ」

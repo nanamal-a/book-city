@@ -7,7 +7,7 @@ interface Option<T> {
 
 const EDITIONS: Option<boolean>[] = [
   { value: false, label: 'ふつう' },
-  { value: true, label: 'くだけた' }
+  { value: true, label: 'やさしい' }
 ]
 
 const FONT_SIZES: Option<ReaderFontSize>[] = [

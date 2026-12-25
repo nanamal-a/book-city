@@ -1,6 +1,6 @@
 // 本文の取りちがえを確かめ、読了時間の目安を src/data/minutes.ts に書き出す。npm run build で毎回走る。
-//   ・作品と、本文・くだけた訳のファイルが、1対1でそろっている
-//   ・原文と訳、ふつうの訳とくだけた訳で、章と段落の数がそろっている
+//   ・作品と、本文・やさしい訳のファイルが、1対1でそろっている
+//   ・原文と訳、ふつうの訳とやさしい訳で、章と段落の数がそろっている
 //   ・感想ページの冒頭の抜粋が、本文と合っている
 import { readdirSync, writeFileSync } from 'node:fs'
 import { books, type BookId } from '../../src/data/books'
@@ -74,9 +74,9 @@ for (const { id, hasStory } of books) {
   const casual = await load(id, import(`../../src/content/casual/${id}CasualStory.ts`), `${id}Casual`, isCasual)
   for (const [chapterId, text] of Object.entries(casual ?? {})) {
     const chapter = chapters.get(chapterId)
-    if (!chapter) errors.push(`${id} のくだけた訳: ${chapterId} という章がない`)
+    if (!chapter) errors.push(`${id} のやさしい訳: ${chapterId} という章がない`)
     else if (count(chapter.content) !== count(text))
-      errors.push(`${chapterId} の段落が、ふつう ${count(chapter.content)}・くだけた ${count(text)}`)
+      errors.push(`${chapterId} の段落が、ふつう ${count(chapter.content)}・やさしい ${count(text)}`)
   }
 }
 
@@ -104,4 +104,4 @@ ${minutes.join('\n')}
 }
 `
 )
-console.log(`本文 ${storyIds.size}作、くだけた訳 ${casualIds.size}作: そろっている`)
+console.log(`本文 ${storyIds.size}作、やさしい訳 ${casualIds.size}作: そろっている`)

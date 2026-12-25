@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『留魂録』のくだけた訳
+// 『留魂録』のやさしい訳
 export const ryukonCasual: CasualText = {
   'ryukon-0': `この身は、たとえ江戸の、武蔵の野に朽ちてしまっても、
 せめてこの世に残しておきたい。日本を思う、ぼくの魂だけは。

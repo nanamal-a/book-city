@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『更級日記』のくだけた訳
+// 『更級日記』のやさしい訳
 export const sarashinaCasual: CasualText = {
   'sarashina-0': `「東海道の果て」といえば常陸の国。都の人には地のはてみたいな所だけれど、そのまた奥で育ったのが、このわたしだ。さぞかし田舎くさい子だったと思う。
 それが何をどう思ったのか、世の中には物語というものがあるらしい、と知ってしまった。読みたい。どうしても読みたい。

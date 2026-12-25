@@ -1,6 +1,6 @@
 import type { CasualText } from '../../data/storyTypes'
 
-// 『ファウスト』のくだけた訳
+// 『ファウスト』のやさしい訳
 export const faustCasual: CasualText = {
   'faust-0': `また近づいてくるのか、ゆらゆら揺れる影たちよ。
 若いころ、まだぼんやりしていた私の目に、はじめて浮かんだ姿たちよ。
