@@ -102,5 +102,17 @@
   "goldbug": ["#8a6a24", "#2f4a34"],
   "goodman": ["#2b3a2a", "#33201a"],
   "empty": ["#33363e", "#5e1f17"],
-  "boule": ["#6b4a1c", "#1f2e42"]
+  "boule": ["#6b4a1c", "#1f2e42"],
+  "gokan": ["#5a3a1e"],
+  "sosho": ["#6b2630"],
+  "zuisho": ["#8a5a1c"],
+  "soshu": ["#3a3f4a"],
+  "konoko": ["#7a4a3a"],
+  "warekara": ["#3d5a3a"],
+  "some": ["#3a2f5e"],
+  "urteil": ["#4a4438", "#1b1917"],
+  "door": ["#3f5a3a", "#2f4a34"],
+  "rip": ["#6b4a1c", "#33201a"],
+  "twisted": ["#4a1a22", "#1f2e42"],
+  "premature": ["#33302c", "#33201a"]
 }

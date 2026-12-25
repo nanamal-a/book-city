@@ -9,13 +9,18 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // 登録は main.tsx で、画面が出そろってから行う
       injectRegister: null,
-      // 画面と画像は precache する。本文は重いので、一度開いた本だけを保存してオフラインで読めるようにする
+      // 画面は precache する。本文と背表紙は作品が増えるほど重くなるので、開いた本・棚で見えた本だけを保存する
       workbox: {
         globPatterns: ['**/*.{js,css,html,webp,png,svg,ico,woff2}'],
-        globIgnores: ['**/*Story-*.js'],
+        globIgnores: ['**/*Story-*.js', 'images/spines/[!_]*'],
         navigateFallback: 'index.html',
         // 一度使ったフォントと本文はオフラインでも使えるようにする
         runtimeCaching: [
+          {
+            urlPattern: /\/images\/spines\/[^_][^/]*\.webp$/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'spines', expiration: { maxEntries: 400 } }
+          },
           {
             urlPattern: /\/assets\/\w+Story-[\w-]+\.js$/,
             handler: 'CacheFirst',
