@@ -126,5 +126,20 @@
   "signal": ["#5e1f17", "#1b1917"],
   "rappa": ["#4a2f56", "#2f4a34"],
   "blind": ["#5a4a2c", "#1f2e42"],
-  "araby": ["#1f2e42", "#6b4a1c"]
+  "araby": ["#1f2e42", "#6b4a1c"],
+  "uji": ["#7a3b1e"],
+  "tsure": ["#3f5a3a"],
+  "makura": ["#6b3f6e"],
+  "ise": ["#27466b"],
+  "izumi": ["#8a3f52"],
+  "oval": ["#4a1f2e", "#6b4a1c"],
+  "valdemar": ["#2b3a33", "#1b1917"],
+  "wilson": ["#2a2f3f", "#5e1f17"],
+  "birthmark": ["#6e2f3c", "#2f4a34"],
+  "orange": ["#8a4a1c", "#1f2e42"],
+  "izayoi": ["#2f3b66"],
+  "nozarashi": ["#5f5a34"],
+  "genji": ["#5a2a58"],
+  "okagami": ["#24382c"],
+  "kagero": ["#7a5560"]
 }
