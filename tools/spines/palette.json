@@ -141,5 +141,13 @@
   "nozarashi": ["#5f5a34"],
   "genji": ["#5a2a58"],
   "okagami": ["#24382c"],
-  "kagero": ["#7a5560"]
+  "kagero": ["#7a5560"],
+  "star": ["#1c2540", "#6a4a1e"],
+  "kogane": ["#6e4416"],
+  "waka": ["#6a4a7c"],
+  "kageronaka": ["#5c6250"],
+  "samidare": ["#46587a"],
+  "shimo": ["#6a7078"],
+  "kakurenbo": ["#7a3a2a"],
+  "yabu": ["#5a6a30"]
 }
