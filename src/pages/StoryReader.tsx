@@ -1,7 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { StoryData, Section } from '../data/storyTypes'
 import { books } from '../data/books'
+import { casualEditions, type CasualText } from '../data/casual'
 import { getBookmark, saveBookmark, isInProgress, type Bookmark } from '../utils/bookmark'
 import {
   loadReaderSettings,
@@ -100,6 +102,27 @@ function findReadingParagraph(root: ParentNode): { element: Element; index: numb
   return { element, index, ratio: height > 0 ? Math.min(1, (READING_LINE - top) / height) : 0 }
 }
 
+// 長い作品は全章を一度に組むと何秒も固まるので、読む所のまわりから順に足していく
+type Range = { from: number; to: number }
+const CHARS_PER_STEP = 4000
+
+function extendDown(chapters: StoryData['chapters'], to: number): number {
+  let next = to
+  for (let chars = 0; next < chapters.length - 1 && chars < CHARS_PER_STEP; ) chars += chapters[++next].content.length
+  return next
+}
+
+function extendUp(chapters: StoryData['chapters'], from: number): number {
+  let next = from
+  for (let chars = 0; next > 0 && chars < CHARS_PER_STEP; ) chars += chapters[--next].content.length
+  return next
+}
+
+// index の章を読み始めるのに要る範囲。手前も入れて、先頭の段落でも同じ高さに置けるようにする
+function rangeAround(chapters: StoryData['chapters'], index: number): Range {
+  return { from: extendUp(chapters, index), to: extendDown(chapters, index) }
+}
+
 // Group chapters into sections by their `section` field (preserves chapter order)
 function buildSections(chapters: StoryData['chapters']): Section[] {
   const sections: Section[] = []
@@ -189,6 +212,20 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const [settings, setSettings] = useState<ReaderSettings>(() => loadReaderSettings())
   const [hasSaved, setHasSaved] = useState(() => isInProgress(getBookmark(storyData.bookId)))
   const [activeChapter, setActiveChapter] = useState<string>(storyData.chapters[0]?.id || '')
+  const chapters = storyData.chapters
+  const location = useLocation()
+  const startMode = (location.state as { start?: StartMode } | null)?.start
+  const [range, setRange] = useState<Range>(() => {
+    const bookmark = startMode === 'resume' ? getBookmark(storyData.bookId) : null
+    return rangeAround(chapters, Math.max(0, chapters.findIndex((c) => c.id === bookmark?.chapterId)))
+  })
+  const isComplete = range.from === 0 && range.to === chapters.length - 1
+  const rangeRef = useRef(range)
+  rangeRef.current = range
+  const lastScrollAt = useRef(0)
+  const scrollRemainder = useRef(0)
+  // しおりへ移った直後の位置。読者が動かしたかどうかを見分ける
+  const restoredAt = useRef<number | null>(null)
   const chapterRefs = useRef<Record<string, HTMLElement | null>>({})
   // しおりの復元確認が済むまで自動保存を止める（保存済みしおりの上書き防止）
   const autoSaveAllowed = useRef(false)
@@ -203,8 +240,6 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   // 設定変更の前に読んでいた段落（変更後に同じ位置へ戻すため）
   const anchor = useRef<{ element: Element; ratio: number } | null>(null)
   const navigate = useNavigate()
-  const location = useLocation()
-  const startMode = (location.state as { start?: StartMode } | null)?.start
   const { book, nextBook } = useMemo(() => {
     const readable = books.filter(b => b.hasStory)
     const index = readable.findIndex(b => b.id === storyData.bookId)
@@ -221,6 +256,12 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   )
   const readerTheme = READER_THEMES[settings.theme]
 
+  // くだけた訳。選んだときに読み込み、届くまではふつうの訳を出しておく
+  const casualEdition = casualEditions[storyData.bookId]
+  const [casualText, setCasualText] = useState<CasualText | null>(null)
+  const [casualFailed, setCasualFailed] = useState(false)
+  const showCasual = settings.casual && !!casualText
+
   const updateSettings = useCallback((patch: Partial<ReaderSettings>) => {
     // 読書位置の行にある段落を覚えておく
     anchor.current = findReadingParagraph(document)
@@ -231,16 +272,72 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     })
   }, [])
 
+  useEffect(() => {
+    if (!settings.casual || !casualEdition || casualText) return
+    let cancelled = false
+    setCasualFailed(false)
+    casualEdition.load().then(
+      (text) => {
+        if (cancelled) return
+        anchor.current = findReadingParagraph(document)
+        setCasualText(text)
+      },
+      () => !cancelled && setCasualFailed(true)
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [settings.casual, casualEdition, casualText])
+
   // レイアウトが変わっても、読んでいた段落を同じ高さに保つ（Safari は scroll anchoring 非対応）
   useLayoutEffect(() => {
     if (!anchor.current) return
     const { element, ratio } = anchor.current
     anchor.current = null
-    const { top, height } = element.getBoundingClientRect()
-    window.scrollBy(0, top + ratio * height - READING_LINE)
-  }, [settings])
+    const distance = () => {
+      const { top, height } = element.getBoundingClientRect()
+      return top + ratio * height - READING_LINE
+    }
+    // スクロール位置は丸められるので、残った端数を次に持ち越す（章を足すたびにずれていくのを防ぐ）
+    window.scrollBy(0, distance() + scrollRemainder.current)
+    scrollRemainder.current += distance()
+    if (Math.abs(scrollRemainder.current) > 1) scrollRemainder.current = 0
+    if (restoredAt.current !== null) restoredAt.current = window.scrollY
+  }, [settings, casualText, range])
+
+  // 手が空いたときに、残りの章を下、上の順に足す
+  useEffect(() => {
+    if (isComplete) return
+    const grow = () => {
+      if (range.to < chapters.length - 1) {
+        setRange({ from: range.from, to: extendDown(chapters, range.to) })
+      } else if (Date.now() - lastScrollAt.current < 250) {
+        // 上に足すと位置を直すことになるので、スクロールが止まるのを待つ
+        timer = window.setTimeout(grow, 250)
+      } else {
+        anchor.current = findReadingParagraph(document)
+        setRange({ from: extendUp(chapters, range.from), to: range.to })
+      }
+    }
+    let timer = window.setTimeout(grow, 50)
+    return () => window.clearTimeout(timer)
+  }, [range, isComplete, chapters])
+
+  // まだ組んでいない章へ移るときは、そのまわりを先に組む。組み直したら true
+  const ensureChapter = useCallback(
+    (chapterId: string) => {
+      const index = chapters.findIndex((c) => c.id === chapterId)
+      const { from, to } = rangeRef.current
+      if (index < 0 || (index >= from && index <= to)) return false
+      anchor.current = null
+      flushSync(() => setRange(rangeAround(chapters, index)))
+      return true
+    },
+    [chapters]
+  )
 
   const scrollToBookmark = useCallback((bookmark: Bookmark) => {
+    ensureChapter(bookmark.chapterId)
     const locate = () => {
       const chapter = chapterRefs.current[bookmark.chapterId]
       const paragraph =
@@ -259,12 +356,14 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     window.scrollTo(0, Math.max(0, locate()))
 
     // あとからフォントが届くと行送りが変わる。まだ動かしていなければ合わせ直す
-    const restoredAt = window.scrollY
+    restoredAt.current = window.scrollY
     document.fonts?.ready.then(() => {
-      if (!mounted.current || Math.abs(window.scrollY - restoredAt) > 1) return
+      const expected = restoredAt.current
+      restoredAt.current = null
+      if (!mounted.current || expected === null || Math.abs(window.scrollY - expected) > 1) return
       window.scrollTo(0, Math.max(0, locate()))
     })
-  }, [])
+  }, [ensureChapter])
 
   // 開いたときの位置を決める
   useEffect(() => {
@@ -350,6 +449,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     }
 
     const handleScroll = () => {
+      lastScrollAt.current = Date.now()
       const position = window.scrollY + READING_LINE
       const found = findChapterAt(position)
       if (!found) return
@@ -359,7 +459,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       window.clearTimeout(saveTimer)
       if (!autoSaveAllowed.current) return
       // ページ冒頭では保存しない（未読と区別がつかなくなるため）
-      if (window.scrollY < 200) {
+      if (window.scrollY < 200 && rangeRef.current.from === 0) {
         unsaved.current = null
         return
       }
@@ -395,11 +495,12 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   }, [storyData])
 
   const scrollToChapter = (chapterId: string) => {
+    const rebuilt = ensureChapter(chapterId)
     const element = chapterRefs.current[chapterId]
     if (element) {
       const offset = 100
       const elementPosition = element.offsetTop - offset
-      window.scrollTo({ top: elementPosition, behavior: 'smooth' })
+      window.scrollTo({ top: elementPosition, behavior: rebuilt ? 'auto' : 'smooth' })
     }
     setIsSidebarOpen(false)
   }
@@ -482,6 +583,27 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           <div className="fixed top-16 right-4 z-50 bg-white text-ink rounded-2xl shadow-2xl border border-ink/10 p-5 w-72">
             <h3 className="font-mincho text-sm mb-4 text-ink/60">読書設定</h3>
             <div className="space-y-4">
+              {casualEdition && (
+                <div>
+                  <p className="text-xs text-ink/50 mb-2">訳</p>
+                  <div className="flex gap-2">
+                    {[false, true].map((casual) => (
+                      <button
+                        key={String(casual)}
+                        onClick={() => updateSettings({ casual })}
+                        aria-pressed={settings.casual === casual}
+                        className={`flex-1 py-2 rounded-lg text-sm transition-colors ${
+                          settings.casual === casual
+                            ? 'bg-gold text-white font-medium'
+                            : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+                        }`}
+                      >
+                        {casual ? 'くだけた' : 'ふつう'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <p className="text-xs text-ink/50 mb-2">文字サイズ</p>
                 <div className="flex gap-2">
@@ -653,7 +775,33 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           className="max-w-3xl mx-auto px-6"
           style={{ fontSize: FONT_SIZE_VALUES[settings.fontSize], lineHeight: LINE_HEIGHT_VALUES[settings.lineHeight] }}
         >
-          {storyData.chapters.map((chapter) => (
+          {casualEdition && (
+            <div className="mt-4 mb-12 text-sm leading-relaxed">
+              <div className="flex gap-6" role="group" aria-label="訳の文体">
+                {[false, true].map((casual) => (
+                  <button
+                    key={String(casual)}
+                    type="button"
+                    onClick={() => updateSettings({ casual })}
+                    aria-pressed={settings.casual === casual}
+                    className={`py-2 border-b-2 transition-colors ${
+                      settings.casual === casual ? 'border-gold' : 'border-transparent opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    {casual ? 'くだけた訳' : 'ふつうの訳'}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs opacity-60" role="status">
+                {settings.casual && casualFailed
+                  ? 'くだけた訳を読み込めませんでした。電波のよい所で開き直してください。'
+                  : settings.casual
+                    ? casualEdition.note
+                    : 'むずかしく感じたら「くだけた訳」へ。いつでも切り替えられます。'}
+              </p>
+            </div>
+          )}
+          {chapters.slice(range.from, range.to + 1).map((chapter) => (
             <section
               key={chapter.id}
               id={chapter.id}
@@ -664,7 +812,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                 {chapter.title}
               </h2>
               <ChapterBody
-                content={chapter.content}
+                content={(showCasual && casualText[chapter.id]) || chapter.content}
                 original={chapter.original}
                 originalLang={storyData.originalLang}
                 isDialogue={storyData.isDialogue}
@@ -675,7 +823,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
           ))}
 
           {/* 読了 */}
-          <div ref={endRef} className={`pt-12 border-t text-center text-base leading-relaxed ${readerTheme.divider}`}>
+          {range.to === chapters.length - 1 && <div ref={endRef} className={`pt-12 border-t text-center text-base leading-relaxed ${readerTheme.divider}`}>
             <p className="font-mincho text-xl mb-2">おわり</p>
             <p className="text-sm opacity-60 mb-8">最後までお読みいただき、ありがとうございました。</p>
             <div className="flex flex-col items-center gap-3 max-w-xs mx-auto text-sm">
@@ -709,13 +857,13 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                 )}
               </p>
             )}
-          </div>
+          </div>}
         </div>
       </main>
 
       {/* Back to Top Button */}
       <button
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onClick={() => window.scrollTo({ top: 0, behavior: ensureChapter(chapters[0].id) ? 'auto' : 'smooth' })}
         className="fixed bottom-6 right-6 w-12 h-12 bg-gold text-white rounded-full shadow-lg hover:bg-amber-600 transition-colors flex items-center justify-center z-30"
         aria-label="ページトップへ"
       >

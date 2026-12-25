@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { BookItem, BookmarkIcon, BookSpine, Modal } from '../components'
-import { books, storyLabel, GENRE_LABELS, type Book, type Genre } from '../data/books'
+import { BookItem, BookmarkIcon, BookSpine, BookSpread } from '../components'
+import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 type SortType = 'number' | 'title' | 'year'
@@ -61,7 +61,7 @@ export function Library() {
         .sort((a, b) => (bookmarks[b.id].updatedAt ?? 0) - (bookmarks[a.id].updatedAt ?? 0))[0],
     [bookmarks]
   )
-  const selectedInProgress = !!selectedBook && isInProgress(bookmarks[selectedBook.id])
+  const closeBook = useCallback(() => setSelectedBook(null), [])
 
   const filteredAndSortedBooks = useMemo(() => {
     let result = books.filter((book) => genre === 'all' || book.genre === genre)
@@ -251,13 +251,14 @@ export function Library() {
                 </div>
                 <div className="bookcase mt-3 -mx-6">
                   <div className="shelf px-6">
-                    {shelf.map((book) => (
+                    {shelf.map((book, index) => (
                       <BookSpine
                         key={book.id}
                         book={book}
                         onClick={() => setSelectedBook(book)}
                         inProgress={isInProgress(bookmarks[book.id])}
                         finished={bookmarks[book.id]?.finished}
+                        first={index < 8}
                       />
                     ))}
                   </div>
@@ -288,65 +289,9 @@ export function Library() {
         </p>
       </footer>
 
-      {/* Book Modal */}
-      <Modal isOpen={!!selectedBook} onClose={() => setSelectedBook(null)} label={selectedBook?.title ?? ''}>
-        {selectedBook && (
-          <div className="text-center">
-            <p className="text-amber-200/40 text-xs tracking-widest mb-4">
-              {selectedBook.year}
-            </p>
-            <h2 className="text-3xl text-amber-100 mb-2 font-mincho">
-              {selectedBook.title}
-            </h2>
-            {selectedBook.subtitle && (
-              <p className="text-amber-200/40 text-sm mb-4">
-                {selectedBook.subtitle}
-              </p>
-            )}
-            <p className="text-amber-200/60 text-sm mb-2">
-              {selectedBook.author}
-            </p>
-            <div className="w-12 h-px bg-amber-200/20 mx-auto my-6" />
-            <p className="text-amber-200/70 text-sm leading-relaxed mb-8">
-              {selectedBook.description}
-            </p>
-            {selectedBook.implemented ? (
-              <div className="flex flex-col items-center gap-3 max-w-[240px] mx-auto">
-                {selectedBook.hasStory && (
-                  <Link
-                    to={`${selectedBook.path}/story`}
-                    state={selectedInProgress ? { start: 'resume' } : undefined}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-sm transition-all duration-300"
-                  >
-                    {selectedInProgress ? '続きから読む' : `${storyLabel(selectedBook)}を読む`}
-                  </Link>
-                )}
-                {selectedInProgress && (
-                  <Link
-                    to={`${selectedBook.path}/story`}
-                    state={{ start: 'beginning' }}
-                    className="px-4 py-2 text-amber-200/60 hover:text-amber-100 text-sm transition-colors"
-                  >
-                    最初から読む
-                  </Link>
-                )}
-                {selectedBook.hasReview && (
-                  <Link
-                    to={selectedBook.path}
-                    className="px-4 py-2 text-amber-200/60 hover:text-amber-100 text-sm transition-colors"
-                  >
-                    感想を読む（ネタバレあり）
-                  </Link>
-                )}
-              </div>
-            ) : (
-              <div className="inline-block px-8 py-3 bg-amber-200/5 border border-amber-200/20 text-amber-200/50 text-sm tracking-wider rounded-sm">
-                Coming Soon
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
+      {selectedBook && (
+        <BookSpread book={selectedBook} bookmark={bookmarks[selectedBook.id]} onClose={closeBook} />
+      )}
     </div>
   )
 }

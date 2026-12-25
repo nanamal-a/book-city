@@ -11,3 +11,10 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+// 端末への保存（1.5MBほど）は、表示と回線を取り合わないよう、画面が出そろってから始める
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const register = () => window.setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 4000)
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register, { once: true })
+}

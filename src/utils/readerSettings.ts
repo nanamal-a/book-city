@@ -8,6 +8,8 @@ export interface ReaderSettings {
   theme: ReaderTheme
   // 対訳のある作品で、原文を最初からすべて開いておくか
   showOriginal: boolean
+  // くだけた訳のある作品で、そちらを読むか
+  casual: boolean
 }
 
 const SETTINGS_KEY = 'readerSettings'
@@ -16,7 +18,8 @@ export const defaultReaderSettings: ReaderSettings = {
   fontSize: 'md',
   lineHeight: 'normal',
   theme: 'paper',
-  showOriginal: false
+  showOriginal: false,
+  casual: false
 }
 
 const FONT_SIZES: ReaderFontSize[] = ['sm', 'md', 'lg']
@@ -31,7 +34,8 @@ export function loadReaderSettings(): ReaderSettings {
       fontSize: FONT_SIZES.includes(parsed.fontSize) ? parsed.fontSize : defaultReaderSettings.fontSize,
       lineHeight: LINE_HEIGHTS.includes(parsed.lineHeight) ? parsed.lineHeight : defaultReaderSettings.lineHeight,
       theme: THEMES.includes(parsed.theme) ? parsed.theme : defaultReaderSettings.theme,
-      showOriginal: parsed.showOriginal === true
+      showOriginal: parsed.showOriginal === true,
+      casual: parsed.casual === true
     }
   } catch {
     return { ...defaultReaderSettings }
