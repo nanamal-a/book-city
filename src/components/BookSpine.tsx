@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Book } from '../data/books'
 import { spineSizes } from '../data/spines'
 
@@ -14,11 +15,12 @@ interface BookSpineProps {
 export function BookSpine({ book, onClick, inProgress, finished, first }: BookSpineProps) {
   const { id, title, author, year } = book
   const size = spineSizes[id]
+  const [failed, setFailed] = useState(false)
   const state = `${finished ? '、読了' : ''}${inProgress ? '、読みかけ' : ''}`
 
   return (
     <button type="button" onClick={onClick} aria-label={`${title}（${author}、${year}）${state}`} className="spine">
-      {size ? (
+      {size && !failed ? (
         <img
           src={`/images/spines/${id}.webp`}
           width={size[0]}
@@ -28,9 +30,10 @@ export function BookSpine({ book, onClick, inProgress, finished, first }: BookSp
           {...{ fetchpriority: first ? 'high' : 'low' }}
           decoding="async"
           draggable={false}
+          onError={() => setFailed(true)}
         />
       ) : (
-        // 画像をまだ作っていない作品
+        // 画像をまだ作っていない作品、オフラインで画像を読めなかった作品
         <span className="spine-plain">
           <span>{title}</span>
           <span className="text-[10px]">{author}</span>
