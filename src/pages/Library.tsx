@@ -28,6 +28,16 @@ function useSessionState<T extends string>(key: string, initial: T, isValid: (va
       return initial
     }
   })
+  // 本を選んだときにすぐ開くよう、手が空いてから見開きの画像を読んでおく
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      new Image().src = window.matchMedia('(min-width: 700px)').matches
+        ? '/images/book-open.webp'
+        : '/images/book-open-tall.webp'
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   useEffect(() => {
     try {
       sessionStorage.setItem(key, value)
