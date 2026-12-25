@@ -6,10 +6,12 @@ interface BookSpineProps {
   onClick: () => void
   inProgress?: boolean
   finished?: boolean
+  // 棚の最初に見えている本か（画像を先に読む）
+  first?: boolean
 }
 
 // 棚に立てた本の背表紙。画像は tools/spines で作る
-export function BookSpine({ book, onClick, inProgress, finished }: BookSpineProps) {
+export function BookSpine({ book, onClick, inProgress, finished, first }: BookSpineProps) {
   const { id, title, author, year } = book
   const size = spineSizes[id]
   const state = `${finished ? '、読了' : ''}${inProgress ? '、読みかけ' : ''}`
@@ -23,6 +25,7 @@ export function BookSpine({ book, onClick, inProgress, finished }: BookSpineProp
           height={size[1]}
           alt=""
           loading="lazy"
+          {...{ fetchpriority: first ? 'high' : 'low' }}
           decoding="async"
           draggable={false}
         />

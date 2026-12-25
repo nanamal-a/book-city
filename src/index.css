@@ -1,9 +1,10 @@
+@import './assets/library-mincho.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: 'Noto Serif JP', serif;
+  font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
 }
 
 .vertical-text {
@@ -215,4 +216,66 @@ body {
   color: #3a2415;
   background: linear-gradient(180deg, #d8c396, #b89c6b);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* 選んだ本のポップアップ（開いた本の形） */
+.book-spread {
+  --width: min(96vw, 384px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: var(--width);
+  aspect-ratio: 384 / 388;
+  background: url('/images/book-open-tall.webp') center / 100% 100% no-repeat;
+}
+@media (min-width: 700px) {
+  .book-spread {
+    --width: min(680px, 94vw, 132vh);
+    aspect-ratio: 680 / 400;
+    background-image: url('/images/book-open.webp');
+  }
+}
+.book-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 26px clamp(18px, 6.2vw, 26px) 36px;
+  text-align: center;
+}
+/* 紙に刷った文字に見えるよう、紙の地を透かす */
+.book-page > * {
+  mix-blend-mode: multiply;
+}
+.book-page-cta {
+  color: #24170b;
+  border: 1px solid #4a2f18;
+  outline: 1px solid rgba(74, 47, 24, 0.55);
+  outline-offset: 2px;
+  background: rgba(91, 58, 26, 0.1);
+  font-weight: 500;
+  transition: background-color 0.3s;
+}
+.book-page-cta:hover {
+  background: rgba(91, 58, 26, 0.24);
+}
+.book-page-cta:focus-visible {
+  outline: 2px solid #24170b;
+}
+.book-page-ornament {
+  width: 44px;
+  height: 7px;
+  margin: 12px 0 11px;
+  background:
+    linear-gradient(#5b3a1a, #5b3a1a) left center / 15px 1px no-repeat,
+    linear-gradient(#5b3a1a, #5b3a1a) right center / 15px 1px no-repeat,
+    conic-gradient(from 45deg at 50% 50%, #5b3a1a 0 100%) center / 5px 5px no-repeat;
+  opacity: 0.7;
+}
+/* いちばん長いひと区切りが、ページの幅に収まる大きさにする */
+.book-page-title {
+  font-size: min(1.875rem, calc((var(--width) / 2 - 54px) / var(--longest)));
+  line-height: 1.35;
 }

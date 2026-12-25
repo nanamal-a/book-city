@@ -7,11 +7,25 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Serif+JP:wght@300;400;500;600;700&family=Shippori+Mincho:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- 書体の指定は大きいので、画面を止めずに読む。感想ページだけで使う書体は ReviewFonts.tsx にある -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho&display=swap"></noscript>
     <title>Library - 名作を、いまの言葉で</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- トップの見出しだけ、JS を待たずに出す（Library.tsx の Hero Section と同じ形。React が描いたら置き換わる） -->
+    <div id="root"><div id="boot" class="bg-stone-950 text-amber-100 min-h-screen font-mincho">
+      <section class="relative h-[44vh] min-h-[320px] overflow-hidden">
+        <div class="hero-image absolute inset-0"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/40"></div>
+        <div class="absolute inset-x-0 bottom-8 text-center px-6">
+          <p class="text-amber-200/60 text-[10px] sm:text-xs tracking-[0.3em] uppercase whitespace-nowrap">Classics in Modern Japanese</p>
+          <h1 class="text-5xl md:text-6xl text-amber-100/90 tracking-wider my-3">Library</h1>
+          <p class="text-amber-200/70 text-sm tracking-wider">読みにくかったあの名作を、いまの言葉で。</p>
+        </div>
+      </section>
+    </div></div>
+    <script>if (location.pathname !== '/') document.getElementById('boot').remove()</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { ErrorBoundary, PageTitle, ScrollToTop } from './components'
+import { ErrorBoundary, PageTitle, ReviewFonts, ScrollToTop } from './components'
 import {
   Library,
   Maihime,
@@ -50,6 +50,48 @@ const TellStory = lazyStory(() => import('./data/tellStory').then(m => m.tellSto
 const GiantStory = lazyStory(() => import('./data/giantStory').then(m => m.giantStoryData))
 const NightStory = lazyStory(() => import('./data/nightStory').then(m => m.nightStoryData))
 const LeafStory = lazyStory(() => import('./data/leafStory').then(m => m.leafStoryData))
+const FumiStory = lazyStory(() => import('./data/fumiStory').then(m => m.fumiStoryData))
+const RyutanStory = lazyStory(() => import('./data/ryutanStory').then(m => m.ryutanStoryData))
+const NokiStory = lazyStory(() => import('./data/nokiStory').then(m => m.nokiStoryData))
+const UtsuStory = lazyStory(() => import('./data/utsuStory').then(m => m.utsuStoryData))
+const YubiwaStory = lazyStory(() => import('./data/yubiwaStory').then(m => m.yubiwaStoryData))
+const WallStory = lazyStory(() => import('./data/wallStory').then(m => m.wallStoryData))
+const HollowStory = lazyStory(() => import('./data/hollowStory').then(m => m.hollowStoryData))
+const RedheadStory = lazyStory(() => import('./data/redheadStory').then(m => m.redheadStoryData))
+const TwentyStory = lazyStory(() => import('./data/twentyStory').then(m => m.twentyStoryData))
+const CopStory = lazyStory(() => import('./data/copStory').then(m => m.copStoryData))
+const KechoStory = lazyStory(() => import('./data/kechoStory').then(m => m.kechoStoryData))
+const YamiStory = lazyStory(() => import('./data/yamiStory').then(m => m.yamiStoryData))
+const KotoStory = lazyStory(() => import('./data/kotoStory').then(m => m.kotoStoryData))
+const YukiStory = lazyStory(() => import('./data/yukiStory').then(m => m.yukiStoryData))
+const HoshiStory = lazyStory(() => import('./data/hoshiStory').then(m => m.hoshiStoryData))
+const BandStory = lazyStory(() => import('./data/bandStory').then(m => m.bandStoryData))
+const BohemiaStory = lazyStory(() => import('./data/bohemiaStory').then(m => m.bohemiaStoryData))
+const CaskStory = lazyStory(() => import('./data/caskStory').then(m => m.caskStoryData))
+const DevotedStory = lazyStory(() => import('./data/devotedStory').then(m => m.devotedStoryData))
+const RocketStory = lazyStory(() => import('./data/rocketStory').then(m => m.rocketStoryData))
+const SarashinaStory = lazyStory(() => import('./data/sarashinaStory').then(m => m.sarashinaStoryData))
+const KojikiStory = lazyStory(() => import('./data/kojikiStory').then(m => m.kojikiStoryData))
+const WajindenStory = lazyStory(() => import('./data/wajindenStory').then(m => m.wajindenStoryData))
+const MonkeyStory = lazyStory(() => import('./data/monkeyStory').then(m => m.monkeyStoryData))
+const WindowStory = lazyStory(() => import('./data/windowStory').then(m => m.windowStoryData))
+const OwlStory = lazyStory(() => import('./data/owlStory').then(m => m.owlStoryData))
+const RedchiefStory = lazyStory(() => import('./data/redchiefStory').then(m => m.redchiefStoryData))
+const WitchStory = lazyStory(() => import('./data/witchStory').then(m => m.witchStoryData))
+const BlueStory = lazyStory(() => import('./data/blueStory').then(m => m.blueStoryData))
+const HungerStory = lazyStory(() => import('./data/hungerStory').then(m => m.hungerStoryData))
+const RyukonStory = lazyStory(() => import('./data/ryukonStory').then(m => m.ryukonStoryData))
+const SaigoStory = lazyStory(() => import('./data/saigoStory').then(m => m.saigoStoryData))
+const GekaStory = lazyStory(() => import('./data/gekaStory').then(m => m.gekaStoryData))
+const YakoStory = lazyStory(() => import('./data/yakoStory').then(m => m.yakoStoryData))
+const GenStory = lazyStory(() => import('./data/genStory').then(m => m.genStoryData))
+const GakuStory = lazyStory(() => import('./data/gakuStory').then(m => m.gakuStoryData))
+const ClasseStory = lazyStory(() => import('./data/classeStory').then(m => m.classeStoryData))
+const ParureStory = lazyStory(() => import('./data/parureStory').then(m => m.parureStoryData))
+const DesireeStory = lazyStory(() => import('./data/desireeStory').then(m => m.desireeStoryData))
+const FireStory = lazyStory(() => import('./data/fireStory').then(m => m.fireStoryData))
+const ColonyStory = lazyStory(() => import('./data/colonyStory').then(m => m.colonyStoryData))
+const GardenStory = lazyStory(() => import('./data/gardenStory').then(m => m.gardenStoryData))
 
 function StoryLoading() {
   return (
@@ -67,13 +109,13 @@ function App() {
       <Suspense fallback={<StoryLoading />}>
         <Routes>
           <Route path="/" element={<Library />} />
-          <Route path="/maihime" element={<Maihime />} />
+          <Route path="/maihime" element={<><ReviewFonts /><Maihime /></>} />
           <Route path="/maihime/story" element={<MaihimeStory />} />
-          <Route path="/ningen-shikkaku" element={<NingenShikkaku />} />
+          <Route path="/ningen-shikkaku" element={<><ReviewFonts /><NingenShikkaku /></>} />
           <Route path="/ningen-shikkaku/story" element={<NingenStory />} />
-          <Route path="/faust" element={<Faust />} />
+          <Route path="/faust" element={<><ReviewFonts /><Faust /></>} />
           <Route path="/faust/story" element={<FaustStory />} />
-          <Route path="/divina-commedia" element={<DivinaCommedia />} />
+          <Route path="/divina-commedia" element={<><ReviewFonts /><DivinaCommedia /></>} />
           <Route path="/divina-commedia/story" element={<DivinaStory />} />
           <Route path="/hojoki/story" element={<HojokiStory />} />
           <Route path="/sangetsuki/story" element={<SangetsukiStory />} />
@@ -109,6 +151,48 @@ function App() {
           <Route path="/giant/story" element={<GiantStory />} />
           <Route path="/night/story" element={<NightStory />} />
           <Route path="/leaf/story" element={<LeafStory />} />
+          <Route path="/fumi/story" element={<FumiStory />} />
+          <Route path="/ryutan/story" element={<RyutanStory />} />
+          <Route path="/noki/story" element={<NokiStory />} />
+          <Route path="/utsu/story" element={<UtsuStory />} />
+          <Route path="/yubiwa/story" element={<YubiwaStory />} />
+          <Route path="/wall/story" element={<WallStory />} />
+          <Route path="/hollow/story" element={<HollowStory />} />
+          <Route path="/redhead/story" element={<RedheadStory />} />
+          <Route path="/twenty/story" element={<TwentyStory />} />
+          <Route path="/cop/story" element={<CopStory />} />
+          <Route path="/kecho/story" element={<KechoStory />} />
+          <Route path="/yami/story" element={<YamiStory />} />
+          <Route path="/koto/story" element={<KotoStory />} />
+          <Route path="/yuki/story" element={<YukiStory />} />
+          <Route path="/hoshi/story" element={<HoshiStory />} />
+          <Route path="/band/story" element={<BandStory />} />
+          <Route path="/bohemia/story" element={<BohemiaStory />} />
+          <Route path="/cask/story" element={<CaskStory />} />
+          <Route path="/devoted/story" element={<DevotedStory />} />
+          <Route path="/rocket/story" element={<RocketStory />} />
+          <Route path="/sarashina/story" element={<SarashinaStory />} />
+          <Route path="/kojiki/story" element={<KojikiStory />} />
+          <Route path="/wajinden/story" element={<WajindenStory />} />
+          <Route path="/monkey/story" element={<MonkeyStory />} />
+          <Route path="/window/story" element={<WindowStory />} />
+          <Route path="/owl/story" element={<OwlStory />} />
+          <Route path="/redchief/story" element={<RedchiefStory />} />
+          <Route path="/witch/story" element={<WitchStory />} />
+          <Route path="/blue/story" element={<BlueStory />} />
+          <Route path="/hunger/story" element={<HungerStory />} />
+          <Route path="/ryukon/story" element={<RyukonStory />} />
+          <Route path="/saigo/story" element={<SaigoStory />} />
+          <Route path="/geka/story" element={<GekaStory />} />
+          <Route path="/yako/story" element={<YakoStory />} />
+          <Route path="/gen/story" element={<GenStory />} />
+          <Route path="/gaku/story" element={<GakuStory />} />
+          <Route path="/classe/story" element={<ClasseStory />} />
+          <Route path="/parure/story" element={<ParureStory />} />
+          <Route path="/desiree/story" element={<DesireeStory />} />
+          <Route path="/fire/story" element={<FireStory />} />
+          <Route path="/colony/story" element={<ColonyStory />} />
+          <Route path="/garden/story" element={<GardenStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>

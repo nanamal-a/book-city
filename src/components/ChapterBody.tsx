@@ -9,7 +9,8 @@ interface ChapterBodyProps {
   dividerClass: string
 }
 
-type DialoguePart = { type: 'speaker' | 'text' | 'stage-direction'; content: string; note?: string }
+// 1行ずつ data-p を付ける。data-b は空行区切りの段落の番号で、行数の違う訳どうしでも一致する
+type DialoguePart = { type: 'speaker' | 'text' | 'stage-direction'; content: string; note?: string; block: number }
 
 function splitParagraphs(text: string): string[] {
   return text.replace(/\r\n?/g, '\n').split(/\n{2,}/).filter(p => p.trim())
@@ -20,20 +21,22 @@ function splitParagraphs(text: string): string[] {
 function parseDialogueContent(content: string): DialoguePart[] {
   const parts: DialoguePart[] = []
 
-  for (const rawLine of content.replace(/\r\n?/g, '\n').split('\n')) {
-    const line = rawLine.trim()
+  const lines = splitParagraphs(content).flatMap((paragraph, block) =>
+    paragraph.split('\n').map((line) => ({ line: line.trim(), block }))
+  )
+  for (const { line, block } of lines) {
     if (!line) continue
 
     const speaker = line.match(/^\*\*([^*]+)\*\*(.*)$/)
     const stage = line.match(/^\*([^*]+)\*$/)
     if (speaker) {
-      parts.push({ type: 'speaker', content: speaker[1], note: speaker[2].trim() || undefined })
+      parts.push({ type: 'speaker', content: speaker[1], note: speaker[2].trim() || undefined, block })
     } else if (stage) {
-      parts.push({ type: 'stage-direction', content: stage[1] })
+      parts.push({ type: 'stage-direction', content: stage[1], block })
     } else if (/^（[^）]*）$/.test(line) || /^(登場人物|場所|舞台)：/.test(line)) {
-      parts.push({ type: 'stage-direction', content: line })
+      parts.push({ type: 'stage-direction', content: line, block })
     } else {
-      parts.push({ type: 'text', content: line })
+      parts.push({ type: 'text', content: line, block })
     }
   }
 
@@ -46,7 +49,7 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
       {parseDialogueContent(content).map((part, index) => {
         if (part.type === 'speaker') {
           return (
-            <div key={index} data-p className="mt-8 mb-4">
+            <div key={index} data-p data-b={part.block} className="mt-8 mb-4">
               <span className="inline-block px-4 py-1.5 bg-gold/20 text-gold font-medium rounded-full text-sm leading-normal">
                 {part.content}
               </span>
@@ -56,13 +59,13 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
         }
         if (part.type === 'stage-direction') {
           return (
-            <p key={index} data-p className={`opacity-60 text-[0.875em] pl-4 border-l-2 ${dividerClass}`}>
+            <p key={index} data-p data-b={part.block} className={`opacity-60 text-[0.875em] pl-4 border-l-2 ${dividerClass}`}>
               {part.content}
             </p>
           )
         }
         return (
-          <p key={index} data-p className="opacity-80 pl-4">
+          <p key={index} data-p data-b={part.block} className="opacity-80 pl-4">
             {part.content}
           </p>
         )
@@ -72,7 +75,8 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
 }
 
 // 現代語訳の段落。原文があれば段落ごとに開閉できる
-function Paragraph({ text, original, originalLang, showOriginal, dividerClass }: {
+function Paragraph({ index, text, original, originalLang, showOriginal, dividerClass }: {
+  index: number
   text: string
   original?: string
   originalLang?: string
@@ -84,7 +88,7 @@ function Paragraph({ text, original, originalLang, showOriginal, dividerClass }:
 
   return (
     <div className="mb-6">
-      <p data-p className="opacity-80 text-justify whitespace-pre-line">{text}</p>
+      <p data-p data-b={index} className="opacity-80 text-justify whitespace-pre-line">{text}</p>
       {original && !showOriginal && (
         <button
           onClick={() => setIsOpen(!isOpen)}
@@ -120,6 +124,7 @@ export const ChapterBody = memo(function ChapterBody({
       {splitParagraphs(content).map((paragraph, index) => (
         <Paragraph
           key={index}
+          index={index}
           text={paragraph.replace(/\*\*/g, '')}
           original={originals[index]}
           originalLang={originalLang}

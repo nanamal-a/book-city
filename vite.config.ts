@@ -7,9 +7,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // 登録は main.tsx で、画面が出そろってから行う
+      injectRegister: null,
       // 画面と画像は precache する。本文は重いので、一度開いた本だけを保存してオフラインで読めるようにする
       workbox: {
-        globPatterns: ['**/*.{js,css,html,webp,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,webp,png,svg,ico,woff2}'],
         globIgnores: ['**/*Story-*.js'],
         navigateFallback: 'index.html',
         // 一度使ったフォントと本文はオフラインでも使えるようにする

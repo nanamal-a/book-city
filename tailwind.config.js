@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        'mincho': ['"Shippori Mincho"', 'serif'],
-        'serif-jp': ['"Noto Serif JP"', 'serif'],
+        'mincho': ['"Library Mincho"', '"Shippori Mincho"', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'serif'],
+        'serif-jp': ['"Noto Serif JP"', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'serif'],
         'cinzel': ['Cinzel', 'serif'],
         'cormorant': ['"Cormorant Garamond"', 'serif'],
         'gothic': ['"Zen Kaku Gothic New"', 'sans-serif'],
