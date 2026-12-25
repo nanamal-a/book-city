@@ -114,5 +114,17 @@
   "door": ["#3f5a3a", "#2f4a34"],
   "rip": ["#6b4a1c", "#33201a"],
   "twisted": ["#4a1a22", "#1f2e42"],
-  "premature": ["#33302c", "#33201a"]
+  "premature": ["#33302c", "#33201a"],
+  "kyo": ["#5a2f4a"],
+  "tamad": ["#2f4a6a"],
+  "seishin": ["#2f4f3f"],
+  "ikkan": ["#1f3350"],
+  "ensei": ["#6a2a3a"],
+  "futsuka": ["#4a3a22"],
+  "purloin": ["#33363e", "#6a4a1c"],
+  "maelst": ["#1f3a44", "#1b1917"],
+  "signal": ["#5e1f17", "#1b1917"],
+  "rappa": ["#4a2f56", "#2f4a34"],
+  "blind": ["#5a4a2c", "#1f2e42"],
+  "araby": ["#1f2e42", "#6b4a1c"]
 }
