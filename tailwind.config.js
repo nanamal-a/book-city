@@ -5,7 +5,8 @@ export default {
     extend: {
       fontFamily: {
         'mincho': ['"Library Mincho"', '"Shippori Mincho"', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'serif'],
-        'serif-jp': ['"Noto Serif JP"', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'serif'],
+        // 端末の明朝を先に使う。Noto Serif JP は1冊で数MBになるので、明朝のない端末（Android など）だけが読みに行く
+        'serif-jp': ['"Hiragino Mincho ProN"', '"Yu Mincho"', '"Noto Serif JP"', 'serif'],
         'cinzel': ['Cinzel', 'serif'],
         'cormorant': ['"Cormorant Garamond"', 'serif'],
         'gothic': ['"Zen Kaku Gothic New"', 'sans-serif'],
