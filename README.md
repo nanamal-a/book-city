@@ -156,7 +156,7 @@
 
 1. `src/content/stories/<id>Story.ts` に本文を置く。`export const <id>StoryData: StoryData` の形で、型は `src/data/storyTypes.ts`。対訳にする場合は `original` に原文を入れ、`content` と段落数をそろえる。底本は `source` に書く。
 2. `src/data/books.ts` に書誌情報を足す。`genre` は `classic`（古文）/ `modern`（近代）/ `world`（海外）。感想ページがなければ `hasReview: false` にする。
-3. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。
+3. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。続けて `sh tools/og/make.sh`（共有したときの絵）も実行する。
 4. やさしい訳を付ける場合は `src/content/casual/<id>CasualStory.ts` に、段落数をそろえて置く（`export const <id>Casual: CasualText`）。
 
 ルートとやさしい訳の登録は、ファイル名から自動でできる。ファイル名の `Story` は、本文を端末にまとめて保存しないための目印（`vite.config.ts`）なので変えない。
@@ -175,8 +175,12 @@ src/
 │   └── reviews/        感想ページ
 ├── components/         ページをまたいで使う部品
 └── utils/
-tools/                  stories（本文の確認）、spines（背表紙）、fonts（書体）
+tools/                  stories（本文の確認）、spines（背表紙）、fonts（書体）、og（共有したときの絵）、pages（共有用のページ）
 ```
+
+## 共有したときの表示
+
+`vite build` のあとに `tools/pages/make.ts` が、作品ごとに題名・紹介・絵を入れた HTML を `dist` に書き出す（SNS は JavaScript を動かさずに読むため）。サイトの住所を変えるときは、このファイルの `SITE_URL` を直す。
 
 ## ビルドの前の確認
 

@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Link, useNavigationType } from 'react-router-dom'
-import { BookItem, BookmarkIcon, BookSpine, BookSpread } from '../components'
+import { BookItem, BookmarkIcon, BookSpread, Shelf } from '../components'
 import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { casualEditions } from '../data/casual'
 import { bookMinutes } from '../data/minutes'
+import { picks } from '../data/picks'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 const SORT_LABELS = { year: '年代順', length: '長さ順', title: '題名順', number: '追加順' }
@@ -12,7 +13,16 @@ type SortOrder = 'asc' | 'desc'
 
 const GENRES: Genre[] = ['classic', 'modern', 'world']
 // 「短い作品」とする読了時間の目安（分）
-const SHORT_MINUTES = 15
+const SHORT_MINUTES = 10
+
+const PICKED = picks.flatMap((id) => books.filter((book) => book.id === id))
+
+// 作家でさがす欄に出すのは、3作以上ある作家
+const AUTHORS = [...new Set(books.map((book) => book.author))]
+  .filter((author) => author !== '作者不詳')
+  .map((author) => ({ author, count: books.filter((book) => book.author === author).length }))
+  .filter(({ count }) => count >= 3)
+  .sort((a, b) => b.count - a.count)
 
 // 検索用に表記をそろえる（全角半角・大文字小文字・カタカナひらがな・空白や中黒）
 function normalize(text: string): string {
@@ -47,10 +57,11 @@ const isSortType = (value: string): value is SortType => value in SORT_LABELS
 const isSortOrder = (value: string): value is SortOrder => value === 'asc' || value === 'desc'
 const isGenre = (value: string): value is Genre | 'all' => value === 'all' || value in GENRE_LABELS
 const isSwitch = (value: string): value is '' | 'on' => value === '' || value === 'on'
+const isAuthor = (value: string): value is string => value === '' || AUTHORS.some(({ author }) => author === value)
 const isText = (value: string): value is string => typeof value === 'string'
 
 // 本から戻ってきたときに、ページと各棚を元の位置に戻す（再読み込みしたら忘れる）
-const lastPosition: { page: number; shelves: Partial<Record<Genre, number>> } = { page: 0, shelves: {} }
+const lastPosition: { page: number; shelves: Partial<Record<string, number>> } = { page: 0, shelves: {} }
 
 export function Library() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null)
@@ -60,9 +71,11 @@ export function Library() {
   const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', isGenre)
   const [short, setShort] = useSessionState<'' | 'on'>('library.short', '', isSwitch)
   const [casual, setCasual] = useSessionState<'' | 'on'>('library.casual', '', isSwitch)
+  const [author, setAuthor] = useSessionState<string>('library.author', '', isAuthor)
   const [bookmarks, setBookmarks] = useState(getBookmarks)
   const [searchOpen, setSearchOpen] = useState(searchQuery !== '')
   const searchRef = useRef<HTMLInputElement>(null)
+  const controlsRef = useRef<HTMLDivElement>(null)
 
   // 本を選んだときにすぐ開くよう、手が空いてから見開きの画像を読んでおく
   useEffect(() => {
@@ -105,6 +118,7 @@ export function Library() {
 
     if (short) result = result.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES)
     if (casual) result = result.filter((book) => casualEditions[book.id])
+    if (author) result = result.filter((book) => book.author === author)
 
     const query = normalize(searchQuery)
     if (query) {
@@ -141,20 +155,34 @@ export function Library() {
     })
 
     return result
-  }, [genre, short, casual, searchQuery, sortType, sortOrder])
+  }, [genre, short, casual, author, searchQuery, sortType, sortOrder])
 
   const toggleSortOrder = () => {
     setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
   }
 
   // 眺めるときは本棚、探すとき（絞り込み・検索）は目次
-  const showShelves = genre === 'all' && !short && !casual && normalize(searchQuery) === ''
+  const showShelves = genre === 'all' && !short && !casual && !author && normalize(searchQuery) === ''
+  const shelves = [
+    { title: 'まずはこの10冊', items: PICKED },
+    { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES) },
+    ...GENRES.map((value) => ({
+      title: GENRE_LABELS[value],
+      items: filteredAndSortedBooks.filter((book) => book.genre === value),
+    })),
+  ]
   const showAll = () => {
     setGenre('all')
     setShort('')
     setCasual('')
+    setAuthor('')
     setSearchQuery('')
     setSearchOpen(false)
+  }
+
+  const showAuthor = (name: string) => {
+    setAuthor(name)
+    controlsRef.current?.scrollIntoView()
   }
 
   const toggleSearch = () => {
@@ -209,7 +237,7 @@ export function Library() {
         )}
 
         {/* 絞り込み・並び替え・検索 */}
-        <div className="flex items-center justify-between gap-2 border-b border-amber-200/15">
+        <div ref={controlsRef} className="flex items-center justify-between gap-2 border-b border-amber-200/15">
           <div className="flex gap-4 sm:gap-6" role="group" aria-label="ジャンルで絞り込む">
             {(['all', ...GENRES] as const).map((value) => (
               <button
@@ -290,7 +318,7 @@ export function Library() {
           />
         )}
 
-        <div className="flex gap-2 pt-4 text-sm" role="group" aria-label="さらに絞り込む">
+        <div className="flex flex-wrap gap-2 pt-4 text-sm" role="group" aria-label="さらに絞り込む">
           {(
             [
               [`${SHORT_MINUTES}分以内`, short, setShort],
@@ -309,39 +337,49 @@ export function Library() {
               {label}
             </button>
           ))}
+          {author && (
+            <button
+              type="button"
+              onClick={() => setAuthor('')}
+              aria-label={`作家「${author}」の絞り込みをやめる`}
+              className="px-3.5 py-2 border border-amber-400 rounded-sm tracking-wider text-amber-100"
+            >
+              {author} ×
+            </button>
+          )}
         </div>
 
         {showShelves ? (
-          GENRES.map((value) => {
-            const shelf = filteredAndSortedBooks.filter((book) => book.genre === value)
-            return (
-              <section key={value} aria-label={`${GENRE_LABELS[value]}の棚`} className="mt-8">
-                <div className="flex items-baseline gap-3">
-                  <h2 className="text-lg tracking-widest">{GENRE_LABELS[value]}</h2>
-                  <span className="text-xs text-amber-200/60">{shelf.length}冊</span>
-                </div>
-                <div className="bookcase mt-3 -mx-6">
-                  <div
-                    ref={(el) => { if (el) el.scrollLeft = lastPosition.shelves[value] ?? 0 }}
-                    onScroll={(e) => { lastPosition.shelves[value] = e.currentTarget.scrollLeft }}
-                    className="shelf px-6"
+          <>
+            {shelves.map(({ title, items }, index) => (
+              <Shelf
+                key={title}
+                title={title}
+                books={items}
+                bookmarks={bookmarks}
+                first={index === 0}
+                scrollLeft={lastPosition.shelves[title] ?? 0}
+                onScroll={(scrollLeft) => { lastPosition.shelves[title] = scrollLeft }}
+                onSelect={setSelectedBook}
+              />
+            ))}
+            <section aria-label="作家でさがす" className="mt-12">
+              <h2 className="text-lg tracking-widest">作家でさがす</h2>
+              <div className="flex flex-wrap gap-2 mt-4 text-sm">
+                {AUTHORS.map(({ author: name, count }) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => showAuthor(name)}
+                    className="px-3.5 py-2 border border-amber-200/20 rounded-sm tracking-wider text-amber-200/70 hover:text-amber-100 transition-colors"
                   >
-                    {shelf.map((book, index) => (
-                      <BookSpine
-                        key={book.id}
-                        book={book}
-                        onClick={() => setSelectedBook(book)}
-                        inProgress={isInProgress(bookmarks[book.id])}
-                        finished={bookmarks[book.id]?.finished}
-                        first={index < 8}
-                      />
-                    ))}
-                  </div>
-                  <div className="shelf-board" />
-                </div>
-              </section>
-            )
-          })
+                    {name}
+                    <span className="ml-2 text-xs text-amber-200/60">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </>
         ) : filteredAndSortedBooks.length > 0 ? (
           filteredAndSortedBooks.map((book) => (
             <BookItem

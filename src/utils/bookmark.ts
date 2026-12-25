@@ -25,7 +25,7 @@ export interface Bookmark {
   updatedAt?: number | undefined
 }
 
-type Bookmarks = Partial<Record<string, Bookmark>>
+export type Bookmarks = Partial<Record<string, Bookmark>>
 
 const BOOKMARKS_KEY = 'bookmarks'
 
