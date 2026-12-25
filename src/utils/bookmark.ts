@@ -5,6 +5,11 @@ export interface Bookmark {
   // 章内の何番目の段落の、どのあたりか (0〜1)。原文の開閉で章の高さが変わってもズレない
   paragraph?: number
   paragraphRatio?: number
+  // 台本形式の本文は行で数えているので、訳を切り替えると番号が変わる。
+  // どちらの訳で読んだかと、両方の訳に共通する段落での位置も残す
+  casual?: boolean
+  block?: number
+  blockRatio?: number
   // 旧形式（絶対スクロール位置）。後方互換のため残す
   scrollY?: number
   // 本文データを読み込まずにロビーで表示するための章題

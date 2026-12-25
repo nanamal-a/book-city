@@ -12,9 +12,14 @@ export const casualEditions: Record<string, CasualEdition> = {
   taketori: { load: () => import('./taketoriCasualStory').then((m) => m.taketoriCasual) },
   ugetsu: { load: () => import('./ugetsuCasualStory').then((m) => m.ugetsuCasual) },
   goju: { load: () => import('./gojuCasualStory').then((m) => m.gojuCasual) },
+  taki: { load: () => import('./takiCasualStory').then((m) => m.takiCasual) },
   maihime: { load: () => import('./maihimeCasualStory').then((m) => m.maihimeCasual) },
   takekurabe: { load: () => import('./takekurabeCasualStory').then((m) => m.takekurabeCasual) },
   divinaCommedia: {
     load: () => import('./divinaCommediaCasualStory').then((m) => m.divinaCommediaCasual),
+  },
+  faust: {
+    load: () => import('./faustCasualStory').then((m) => m.faustCasual),
+    note: 'くだけた訳は、いまのところ第一部だけです。第二部はふつうの訳になります。',
   },
 }

@@ -102,6 +102,45 @@ function findReadingParagraph(root: ParentNode): { element: Element; index: numb
   return { element, index, ratio: height > 0 ? Math.min(1, (READING_LINE - top) / height) : 0 }
 }
 
+// ふつうの訳とくだけた訳に共通の段落（data-b）の、上端と高さ
+function measureBlock(section: ParentNode, block: number): { top: number; height: number } | null {
+  const lines = section.querySelectorAll(`[data-b="${block}"]`)
+  if (lines.length === 0) return null
+  const { top } = lines[0].getBoundingClientRect()
+  return { top, height: lines[lines.length - 1].getBoundingClientRect().bottom - top }
+}
+
+// 読んでいる行が、共通の段落のどのあたりか
+function findReadingBlock(element: Element): { section: Element; block: number; ratio: number } | null {
+  const section = element.closest('section')
+  const block = Number(element.getAttribute('data-b'))
+  const box = section && measureBlock(section, block)
+  if (!box) return null
+  return { section, block, ratio: box.height > 0 ? Math.min(1, (READING_LINE - box.top) / box.height) : 0 }
+}
+
+// 組み直したあとに、同じ所が読書位置からどれだけ離れたかを返す関数を作る
+type Anchor = () => number
+
+function anchorToParagraph(): Anchor | null {
+  const found = findReadingParagraph(document)
+  return found && (() => {
+    const { top, height } = found.element.getBoundingClientRect()
+    return top + found.ratio * height - READING_LINE
+  })
+}
+
+// 訳を切り替えると行数が変わるので、両方の訳に共通の段落で合わせる
+function anchorToBlock(): Anchor | null {
+  const found = findReadingParagraph(document)
+  const place = found && findReadingBlock(found.element)
+  if (!place) return anchorToParagraph()
+  return () => {
+    const box = measureBlock(place.section, place.block)
+    return box ? box.top + place.ratio * box.height - READING_LINE : 0
+  }
+}
+
 // 長い作品は全章を一度に組むと何秒も固まるので、読む所のまわりから順に足していく
 type Range = { from: number; to: number }
 const CHARS_PER_STEP = 4000
@@ -238,7 +277,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const bookmarkModalRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   // 設定変更の前に読んでいた段落（変更後に同じ位置へ戻すため）
-  const anchor = useRef<{ element: Element; ratio: number } | null>(null)
+  const anchor = useRef<Anchor | null>(null)
   const navigate = useNavigate()
   const { book, nextBook } = useMemo(() => {
     const readable = books.filter(b => b.hasStory)
@@ -261,10 +300,12 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const [casualText, setCasualText] = useState<CasualText | null>(null)
   const [casualFailed, setCasualFailed] = useState(false)
   const showCasual = settings.casual && !!casualText
+  const showCasualRef = useRef(showCasual)
+  showCasualRef.current = showCasual
 
   const updateSettings = useCallback((patch: Partial<ReaderSettings>) => {
     // 読書位置の行にある段落を覚えておく
-    anchor.current = findReadingParagraph(document)
+    anchor.current = 'casual' in patch ? anchorToBlock() : anchorToParagraph()
     setSettings(prev => {
       const next = { ...prev, ...patch }
       saveReaderSettings(next)
@@ -279,7 +320,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     casualEdition.load().then(
       (text) => {
         if (cancelled) return
-        anchor.current = findReadingParagraph(document)
+        anchor.current = anchorToBlock()
         setCasualText(text)
       },
       () => !cancelled && setCasualFailed(true)
@@ -292,12 +333,8 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   // レイアウトが変わっても、読んでいた段落を同じ高さに保つ（Safari は scroll anchoring 非対応）
   useLayoutEffect(() => {
     if (!anchor.current) return
-    const { element, ratio } = anchor.current
+    const distance = anchor.current
     anchor.current = null
-    const distance = () => {
-      const { top, height } = element.getBoundingClientRect()
-      return top + ratio * height - READING_LINE
-    }
     // スクロール位置は丸められるので、残った端数を次に持ち越す（章を足すたびにずれていくのを防ぐ）
     window.scrollBy(0, distance() + scrollRemainder.current)
     scrollRemainder.current += distance()
@@ -315,7 +352,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
         // 上に足すと位置を直すことになるので、スクロールが止まるのを待つ
         timer = window.setTimeout(grow, 250)
       } else {
-        anchor.current = findReadingParagraph(document)
+        anchor.current = anchorToParagraph()
         setRange({ from: extendUp(chapters, range.from), to: range.to })
       }
     }
@@ -340,6 +377,11 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     ensureChapter(bookmark.chapterId)
     const locate = () => {
       const chapter = chapterRefs.current[bookmark.chapterId]
+      const block =
+        chapter && typeof bookmark.block === 'number' && !!bookmark.casual !== showCasualRef.current
+          ? measureBlock(chapter, bookmark.block)
+          : null
+      if (block) return window.scrollY + block.top + (bookmark.blockRatio ?? 0) * block.height - READING_LINE
       const paragraph =
         typeof bookmark.paragraph === 'number' ? chapter?.querySelectorAll('[data-p]')[bookmark.paragraph] : undefined
       if (paragraph) {
@@ -466,12 +508,16 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       const end = endRef.current
       if (end && window.scrollY + window.innerHeight >= end.offsetTop + 80) finished.current.now = true
       const paragraph = findReadingParagraph(element)
+      const block = paragraph && findReadingBlock(paragraph.element)
       unsaved.current = {
         chapterId: chapter.id,
         chapterTitle: chapter.title,
         ratio: Math.min(1, Math.max(0, (position - element.offsetTop) / element.offsetHeight)),
         paragraph: paragraph?.index,
         paragraphRatio: paragraph?.ratio,
+        casual: showCasualRef.current,
+        block: block?.block,
+        blockRatio: block?.ratio,
         // 一度読み終えたら、上へ戻っても読了のままにする
         finished: finished.current.before || finished.current.now,
         rereading: finished.current.before && !finished.current.now
