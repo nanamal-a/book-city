@@ -16,6 +16,5 @@ export const casualEditions: Record<string, CasualEdition> = {
   takekurabe: { load: () => import('./takekurabeCasualStory').then((m) => m.takekurabeCasual) },
   divinaCommedia: {
     load: () => import('./divinaCommediaCasualStory').then((m) => m.divinaCommediaCasual),
-    note: 'くだけた訳は、いまのところ地獄篇と煉獄篇だけです。天国篇はふつうの訳になります。',
   },
 }
