@@ -149,4 +149,7 @@ export const bookMinutes: Record<BookId, number> = {
   star: 23,
   kogane: 76,
   waka: 62,
+  samidare: 30,
+  kageronaka: 105,
+  kakurenbo: 25,
 }
