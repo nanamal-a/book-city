@@ -2755,6 +2755,40 @@ const entries = [
       author: { hiragana: 'さいとうりょくう', romaji: 'saitouryokuu' },
     },
   },
+  {
+    id: 'shimo',
+    number: '150',
+    title: '別れ霜',
+    author: '樋口一葉',
+    year: '1892',
+    description: '家の争いに引き裂かれた、いいなずけ',
+    genre: 'modern',
+    path: '/shimo',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'わかれじも', romaji: 'wakarejimo' },
+      author: { hiragana: 'ひぐちいちよう', romaji: 'higuchiichiyou' },
+    },
+  },
+  {
+    id: 'yabu',
+    number: '151',
+    title: '藪の鶯',
+    author: '三宅花圃',
+    year: '1888',
+    description: '鹿鳴館の夜会と、女学生たちのその後',
+    genre: 'modern',
+    path: '/yabu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    reading: {
+      title: { hiragana: 'やぶのうぐいす', romaji: 'yabunouguisu' },
+      author: { hiragana: 'みやけかほ', romaji: 'miyakekaho' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う

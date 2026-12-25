@@ -152,4 +152,6 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   samidare: [47, 250],
   kageronaka: [49, 318],
   kakurenbo: [47, 256],
+  shimo: [53, 256],
+  yabu: [50, 244],
 }
