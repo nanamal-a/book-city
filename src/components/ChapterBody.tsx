@@ -5,6 +5,7 @@ interface ChapterBodyProps {
   original?: string
   originalLang?: string
   isDialogue?: boolean
+  isVerse?: boolean
   showOriginal: boolean
   dividerClass: string
 }
@@ -74,10 +75,30 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
   )
 }
 
+// 歌や詩の行（全角空白で始まる行）は、折り返した先を1字深く下げて、行の切れ目がわかるようにする
+function VerseLines({ text, isVerse: inVerse }: { text: string; isVerse?: boolean }) {
+  // 詩の作品でも、改行のない段落は散文（序文など）
+  const isVerse = inVerse && text.includes('\n')
+  if (!isVerse && !/^\u3000/m.test(text)) return <>{text}</>
+  return (
+    <>
+      {text.split('\n').map((line, index) => (
+        <span
+          key={index}
+          className={line.startsWith('\u3000') ? 'block text-left pl-[2em] -indent-[2em]' : isVerse ? 'block text-left pl-[1em] -indent-[1em]' : 'block'}
+        >
+          {line}
+        </span>
+      ))}
+    </>
+  )
+}
+
 // 現代語訳の段落。原文があれば段落ごとに開閉できる
-function Paragraph({ index, text, original, originalLang, showOriginal, dividerClass }: {
+function Paragraph({ index, text, isVerse, original, originalLang, showOriginal, dividerClass }: {
   index: number
   text: string
+  isVerse?: boolean
   original?: string
   originalLang?: string
   showOriginal: boolean
@@ -88,7 +109,7 @@ function Paragraph({ index, text, original, originalLang, showOriginal, dividerC
 
   return (
     <div className="mb-6">
-      <p data-p data-b={index} className="opacity-80 text-justify whitespace-pre-line">{text}</p>
+      <p data-p data-b={index} className="opacity-80 text-justify whitespace-pre-line"><VerseLines text={text} isVerse={isVerse} /></p>
       {original && !showOriginal && (
         <button
           onClick={() => setIsOpen(!isOpen)}
@@ -113,6 +134,7 @@ export const ChapterBody = memo(function ChapterBody({
   original,
   originalLang,
   isDialogue,
+  isVerse,
   showOriginal,
   dividerClass,
 }: ChapterBodyProps) {
@@ -126,6 +148,7 @@ export const ChapterBody = memo(function ChapterBody({
           key={index}
           index={index}
           text={paragraph.replace(/\*\*/g, '')}
+          isVerse={isVerse}
           original={originals[index]}
           originalLang={originalLang}
           showOriginal={showOriginal}

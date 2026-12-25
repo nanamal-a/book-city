@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Book } from '../data/books'
+import { BookFacts } from './BookFacts'
 import { BookmarkIcon } from './BookmarkIcon'
 
 interface BookItemProps {
@@ -29,6 +30,7 @@ export function BookItem({ book, onClick, inProgress, finished }: BookItemProps)
           </span>
         </span>
         <span className="block text-sm text-amber-200/60">{description}</span>
+        <BookFacts book={book} className="mt-2 text-amber-200/60" />
       </button>
       {inProgress && (
         <Link

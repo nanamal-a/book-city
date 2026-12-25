@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { storyLabel, type Book } from '../data/books'
+import { BookFacts } from './BookFacts'
 import { isInProgress, type Bookmark } from '../utils/bookmark'
 import { useFocusTrap } from '../utils/useFocusTrap'
 
@@ -76,6 +77,7 @@ export function BookSpread({ book, bookmark, onClose }: BookSpreadProps) {
 
         <div className="book-page">
           <p className="text-[#3a2612] text-sm leading-relaxed text-balance [word-break:auto-phrase]">{book.description}</p>
+          <BookFacts book={book} className="mt-3 justify-center text-[#553a1c]" />
           <div className="w-12 h-px bg-[#5b3a1a]/50 my-4" />
           {book.implemented ? (
             <div className="flex flex-col items-center gap-2 w-full max-w-[200px]">

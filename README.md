@@ -158,6 +158,8 @@
 4. `tools/spines/palette.json` に色を足して `sh tools/spines/make.sh`（背表紙の画像）と `sh tools/fonts/make.sh`（トップで使う字だけの書体）を実行する。
 5. くだけた訳を付ける場合は `src/data/<作品>CasualStory.ts` に段落数をそろえて置き、`src/data/casual.ts` に登録する。
 
+`npm run build` は、はじめに `tools/stories/check.mjs` で本文・段落の数・背表紙・ルートがそろっているかを確かめ、読了時間の目安（`src/data/minutes.ts`）を書き出す。そろっていなければそこで止まる。
+
 ## 技術スタック
 
 - React 18 + TypeScript

@@ -1,13 +1,17 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Link, useNavigationType } from 'react-router-dom'
 import { BookItem, BookmarkIcon, BookSpine, BookSpread } from '../components'
 import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
+import { casualEditions } from '../data/casual'
+import { bookMinutes } from '../data/minutes'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
-type SortType = 'number' | 'title' | 'year'
+type SortType = 'number' | 'title' | 'year' | 'length'
 type SortOrder = 'asc' | 'desc'
 
 const GENRES: Genre[] = ['classic', 'modern', 'world']
+// 「短い作品」とする読了時間の目安（分）
+const SHORT_MINUTES = 15
 
 // 検索用に表記をそろえる（全角半角・大文字小文字・カタカナひらがな・空白や中黒）
 function normalize(text: string): string {
@@ -28,16 +32,6 @@ function useSessionState<T extends string>(key: string, initial: T, isValid: (va
       return initial
     }
   })
-  // 本を選んだときにすぐ開くよう、手が空いてから見開きの画像を読んでおく
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      new Image().src = window.matchMedia('(min-width: 700px)').matches
-        ? '/images/book-open.webp'
-        : '/images/book-open-tall.webp'
-    }, 3000)
-    return () => window.clearTimeout(timer)
-  }, [])
-
   useEffect(() => {
     try {
       sessionStorage.setItem(key, value)
@@ -48,15 +42,41 @@ function useSessionState<T extends string>(key: string, initial: T, isValid: (va
   return [value, setValue] as const
 }
 
+// 本から戻ってきたときに、ページと各棚を元の位置に戻す（再読み込みしたら忘れる）
+const lastPosition: { page: number; shelves: Partial<Record<Genre, number>> } = { page: 0, shelves: {} }
+
 export function Library() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null)
   const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', () => true)
-  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', (v) => ['number', 'title', 'year'].includes(v))
+  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', (v) => ['number', 'title', 'year', 'length'].includes(v))
   const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', (v) => v === 'asc' || v === 'desc')
   const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', (v) => v === 'all' || v in GENRE_LABELS)
+  const [short, setShort] = useSessionState<'' | 'on'>('library.short', '', (v) => v === '' || v === 'on')
+  const [casual, setCasual] = useSessionState<'' | 'on'>('library.casual', '', (v) => v === '' || v === 'on')
   const [bookmarks, setBookmarks] = useState(getBookmarks)
   const [searchOpen, setSearchOpen] = useState(searchQuery !== '')
   const searchRef = useRef<HTMLInputElement>(null)
+
+  // 本を選んだときにすぐ開くよう、手が空いてから見開きの画像を読んでおく
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      new Image().src = window.matchMedia('(min-width: 700px)').matches
+        ? '/images/book-open.webp'
+        : '/images/book-open-tall.webp'
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const navigationType = useNavigationType()
+  useLayoutEffect(() => {
+    // ブラウザの「戻る」では、ページの位置はブラウザが戻す
+    if (navigationType !== 'POP') window.scrollTo(0, lastPosition.page)
+    const remember = () => {
+      lastPosition.page = window.scrollY
+    }
+    window.addEventListener('scroll', remember, { passive: true })
+    return () => window.removeEventListener('scroll', remember)
+  }, [])
 
   // リーダーは閉じるときにしおりを保存する。それは最初の描画より後なので読み直す
   useEffect(() => {
@@ -76,6 +96,9 @@ export function Library() {
   const filteredAndSortedBooks = useMemo(() => {
     let result = books.filter((book) => genre === 'all' || book.genre === genre)
 
+    if (short) result = result.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES)
+    if (casual) result = result.filter((book) => casualEditions[book.id])
+
     const query = normalize(searchQuery)
     if (query) {
       result = result.filter((book) =>
@@ -83,6 +106,7 @@ export function Library() {
           book.title,
           book.author,
           book.subtitle ?? '',
+          book.description,
           book.reading.title.hiragana,
           book.reading.title.romaji,
           book.reading.author.hiragana,
@@ -101,6 +125,8 @@ export function Library() {
         comparison = parseInt(a.number) - parseInt(b.number)
       } else if (sortType === 'year') {
         comparison = (a.sortYear ?? parseInt(a.year)) - (b.sortYear ?? parseInt(b.year))
+      } else if (sortType === 'length') {
+        comparison = (bookMinutes[a.id] ?? 0) - (bookMinutes[b.id] ?? 0)
       } else {
         comparison = a.title.localeCompare(b.title, 'ja')
       }
@@ -108,14 +134,21 @@ export function Library() {
     })
 
     return result
-  }, [genre, searchQuery, sortType, sortOrder])
+  }, [genre, short, casual, searchQuery, sortType, sortOrder])
 
   const toggleSortOrder = () => {
     setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
   }
 
   // 眺めるときは本棚、探すとき（絞り込み・検索）は目次
-  const showShelves = genre === 'all' && normalize(searchQuery) === ''
+  const showShelves = genre === 'all' && !short && !casual && normalize(searchQuery) === ''
+  const showAll = () => {
+    setGenre('all')
+    setShort('')
+    setCasual('')
+    setSearchQuery('')
+    setSearchOpen(false)
+  }
 
   const toggleSearch = () => {
     if (searchOpen) setSearchQuery('')
@@ -195,6 +228,7 @@ export function Library() {
               className="h-11 appearance-none bg-transparent text-sm text-right cursor-pointer hover:text-amber-100 transition-colors"
             >
               <option value="year" className="bg-stone-900 text-amber-100">年代順</option>
+              <option value="length" className="bg-stone-900 text-amber-100">長さ順</option>
               <option value="title" className="bg-stone-900 text-amber-100">題名順</option>
               <option value="number" className="bg-stone-900 text-amber-100">追加順</option>
             </select>
@@ -242,13 +276,34 @@ export function Library() {
           <input
             ref={searchRef}
             type="text"
-            aria-label="タイトル・著者名で検索"
-            placeholder="タイトル・著者名で検索"
+            aria-label="題名・著者・ことばで検索"
+            placeholder="題名・著者・ことばで検索"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full py-4 bg-transparent border-b border-amber-200/15 rounded-none text-amber-100 placeholder-amber-200/50 focus:outline-none focus:border-amber-400 transition-colors"
           />
         )}
+
+        <div className="flex gap-2 pt-4 text-sm" role="group" aria-label="さらに絞り込む">
+          {(
+            [
+              [`${SHORT_MINUTES}分以内`, short, setShort],
+              ['くだけた訳あり', casual, setCasual],
+            ] as const
+          ).map(([label, value, setValue]) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setValue(value ? '' : 'on')}
+              aria-pressed={value === 'on'}
+              className={`px-3.5 py-2 border rounded-sm tracking-wider transition-colors ${
+                value ? 'border-amber-400 text-amber-100' : 'border-amber-200/20 text-amber-200/60 hover:text-amber-100'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
         {showShelves ? (
           GENRES.map((value) => {
@@ -260,7 +315,11 @@ export function Library() {
                   <span className="text-xs text-amber-200/60">{shelf.length}冊</span>
                 </div>
                 <div className="bookcase mt-3 -mx-6">
-                  <div className="shelf px-6">
+                  <div
+                    ref={(el) => { if (el) el.scrollLeft = lastPosition.shelves[value] ?? 0 }}
+                    onScroll={(e) => { lastPosition.shelves[value] = e.currentTarget.scrollLeft }}
+                    className="shelf px-6"
+                  >
                     {shelf.map((book, index) => (
                       <BookSpine
                         key={book.id}
@@ -288,7 +347,12 @@ export function Library() {
             />
           ))
         ) : (
-          <p className="text-center py-12 text-amber-200/60">該当する本が見つかりませんでした</p>
+          <div className="text-center py-12 text-amber-200/60">
+            <p>該当する本が見つかりませんでした</p>
+            <button type="button" onClick={showAll} className="mt-4 p-2 text-amber-400 hover:text-amber-300 transition-colors">
+              すべての棚を見る
+            </button>
+          </div>
         )}
       </section>
 
