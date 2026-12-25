@@ -1,7 +1,7 @@
 import os,re,sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
-FILES=['src/data/books.ts','src/pages/Library.tsx','src/components/BookSpread.tsx','src/components/BookSpine.tsx','src/components/BookItem.tsx','src/components/BookFacts.tsx','src/utils/minutes.ts']
+FILES=['src/data/books.ts','src/pages/Library.tsx','src/components/BookSpread.tsx','src/components/BookSpine.tsx','src/components/Shelf.tsx','src/components/BookItem.tsx','src/components/BookFacts.tsx','src/utils/minutes.ts']
 OUT='src/assets/library-mincho.woff2'
 def wanted():
     s=''.join(re.sub(r'(?m)^\s*(//|\{/\*).*$','',open(f).read()) for f in FILES)

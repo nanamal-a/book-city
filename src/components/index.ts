@@ -1,5 +1,5 @@
 export { BookItem } from './BookItem'
-export { BookSpine } from './BookSpine'
+export { Shelf } from './Shelf'
 export { BookSpread } from './BookSpread'
 export { BackToTop } from './BackToTop'
 export { ScrollToTop } from './ScrollToTop'

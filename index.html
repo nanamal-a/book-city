@@ -10,7 +10,9 @@
     <!-- 書体の指定は大きいので、画面を止めずに読む。感想ページだけで使う書体は ReviewFonts.tsx にある -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Shippori+Mincho&display=swap"></noscript>
+    <!-- 共有したときの題名と絵。作品ごとのページは、ビルドの最後に tools/pages/make.ts が書きかえて作る -->
     <title>Library - 名作を、いまの言葉で</title>
+    <!-- meta -->
   </head>
   <body>
     <!-- トップの見出しだけ、JS を待たずに出す（Library.tsx の Hero Section と同じ形。React が描いたら置き換わる） -->
