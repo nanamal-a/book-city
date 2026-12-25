@@ -78,5 +78,17 @@
   "desiree": ["#6b5a34", "#4a1a22"],
   "fire": ["#47525a", "#7a3416"],
   "colony": ["#5a4a2c", "#1b1917"],
-  "garden": ["#3f5a3a", "#6a2e40"]
+  "garden": ["#3f5a3a", "#6a2e40"],
+  "onimomo": ["#6e3a1c"],
+  "akatsuki": ["#34405c"],
+  "giketsu": ["#2a4a5c"],
+  "shokikan": ["#3c4a3a"],
+  "yokai": ["#3a2f44"],
+  "biwa": ["#5c2a2e"],
+  "takibi": ["#6a4030"],
+  "kokoro": ["#4e3a4a"],
+  "perrault": ["#7a2a24", "#2b4a3a"],
+  "pit": ["#2b2a26", "#5e1f17"],
+  "horla": ["#3f4a44", "#1b1917"],
+  "final": ["#1f3a44", "#4a1a22"]
 }
