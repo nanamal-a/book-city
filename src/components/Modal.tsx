@@ -47,7 +47,7 @@ export function Modal({ isOpen, onClose, label, children }: ModalProps) {
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="focus:outline-none relative max-w-md w-full bg-stone-900 border border-amber-200/20 rounded-xl p-8"
+        className="focus:outline-none relative max-w-md w-full bg-stone-900 border border-amber-200/20 rounded-sm p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button

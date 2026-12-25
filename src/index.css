@@ -125,3 +125,94 @@ body {
 .divina-card-hover:hover {
   transform: translateY(-8px);
 }
+
+/* ロビーの本棚と背表紙（画像は tools/spines で作る） */
+.bookcase {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 30%, rgba(0, 0, 0, 0.3) 70%, rgba(0, 0, 0, 0.75)),
+    url('/images/spines/_back.webp') center / 800px 400px;
+}
+.shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  overflow-x: auto;
+  padding-top: 22px;
+  scrollbar-width: none;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+/* マウスでは横に送る手がかりが要る */
+@media (hover: hover) and (pointer: fine) {
+  .shelf {
+    scrollbar-width: thin;
+    scrollbar-color: #6b4a2e transparent;
+  }
+}
+.shelf-board {
+  height: 22px;
+  background: url('/images/spines/_board.webp') center / 400px 22px;
+  box-shadow: 0 10px 14px -4px rgba(0, 0, 0, 0.9), 0 -3px 6px rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+
+.spine {
+  position: relative;
+  flex: none;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.spine img {
+  display: block;
+  max-width: none;
+}
+.spine:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .spine:hover {
+    transform: translateY(-8px);
+    filter: brightness(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine {
+    transition: none;
+  }
+}
+.spine-plain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  writing-mode: vertical-rl;
+  width: 48px;
+  min-height: 250px;
+  padding: 28px 0 18px;
+  white-space: nowrap;
+  color: #d9b56a;
+  background: linear-gradient(90deg, #120c08, #3b281b 35%, #2c1d13 65%, #0d0805);
+}
+/* 本の上からのぞく、しおりのひも */
+.spine-ribbon {
+  position: absolute;
+  top: -5px;
+  right: 9px;
+  width: 9px;
+  height: 46px;
+  background: linear-gradient(90deg, #6e1712, #b5342a 40%, #8d231b 70%, #5a110d);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+}
+/* 天に差した紙の札 */
+.spine-seal {
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  padding: 4px 2px 3px;
+  writing-mode: vertical-rl;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: #3a2415;
+  background: linear-gradient(180deg, #d8c396, #b89c6b);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}

@@ -1,11 +1,13 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { BookItem, BookmarkIcon, Modal } from '../components'
+import { BookItem, BookmarkIcon, BookSpine, Modal } from '../components'
 import { books, storyLabel, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { getBookmarks, isInProgress } from '../utils/bookmark'
 
 type SortType = 'number' | 'title' | 'year'
 type SortOrder = 'asc' | 'desc'
+
+const GENRES: Genre[] = ['classic', 'modern', 'world']
 
 // 検索用に表記をそろえる（全角半角・大文字小文字・カタカナひらがな・空白や中黒）
 function normalize(text: string): string {
@@ -39,10 +41,12 @@ function useSessionState<T extends string>(key: string, initial: T, isValid: (va
 export function Library() {
   const [selectedBook, setSelectedBook] = useState<Book | null>(null)
   const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', () => true)
-  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'number', (v) => ['number', 'title', 'year'].includes(v))
+  const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', (v) => ['number', 'title', 'year'].includes(v))
   const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', (v) => v === 'asc' || v === 'desc')
   const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', (v) => v === 'all' || v in GENRE_LABELS)
   const [bookmarks, setBookmarks] = useState(getBookmarks)
+  const [searchOpen, setSearchOpen] = useState(searchQuery !== '')
+  const searchRef = useRef<HTMLInputElement>(null)
 
   // リーダーは閉じるときにしおりを保存する。それは最初の描画より後なので読み直す
   useEffect(() => {
@@ -100,194 +104,181 @@ export function Library() {
     setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
   }
 
-  return (
-    <div className="bg-stone-950 text-amber-100 min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-[70vh] overflow-hidden">
-        <div className="hero-image absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-stone-950/60 via-transparent to-stone-950/60" />
+  // 眺めるときは本棚、探すとき（絞り込み・検索）は目次
+  const showShelves = genre === 'all' && normalize(searchQuery) === ''
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-          <p className="text-amber-200/50 text-sm tracking-[0.3em] uppercase mb-4">
+  const toggleSearch = () => {
+    if (searchOpen) setSearchQuery('')
+    setSearchOpen(!searchOpen)
+  }
+  // 開いたときだけ入力欄へ移る（検索中に本から戻ったときはキーボードを出さない）
+  const wasSearchOpen = useRef(searchOpen)
+  useEffect(() => {
+    if (searchOpen && !wasSearchOpen.current) searchRef.current?.focus()
+    wasSearchOpen.current = searchOpen
+  }, [searchOpen])
+
+  return (
+    <div className="bg-stone-950 text-amber-100 min-h-screen font-mincho">
+      {/* Hero Section */}
+      <section className="relative h-[44vh] min-h-[320px] overflow-hidden">
+        <div className="hero-image absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/40" />
+
+        <div className="absolute inset-x-0 bottom-8 text-center px-6">
+          <p className="text-amber-200/60 text-[10px] sm:text-xs tracking-[0.3em] uppercase whitespace-nowrap">
             Classics in Modern Japanese
           </p>
-          <h1 className="text-5xl md:text-7xl text-amber-100/90 tracking-wider mb-6 font-mincho">
-            Library
-          </h1>
-          <p className="text-amber-200/60 text-sm max-w-md leading-relaxed">
-            読みにくかったあの名作を、いまの言葉で。
-            <br />
-            時を越えて読み継がれる物語を、現代語訳で。
-          </p>
-        </div>
-
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-          <span className="text-amber-200/30 text-xs tracking-widest">scroll</span>
-          <div className="w-px h-8 bg-gradient-to-b from-amber-200/30 to-transparent" />
+          <h1 className="text-5xl md:text-6xl text-amber-100/90 tracking-wider my-3">Library</h1>
+          <p className="text-amber-200/70 text-sm tracking-wider">読みにくかったあの名作を、いまの言葉で。</p>
         </div>
       </section>
 
-      {/* Book List */}
-      <section className="max-w-2xl mx-auto px-6 py-20">
+      <section className="max-w-3xl mx-auto px-6 pb-20">
         {/* Continue Reading */}
         {current && (
           <Link
             to={`${current.path}/story`}
             state={{ start: 'resume' }}
-            className="mb-12 flex items-center gap-4 p-5 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 rounded-lg transition-all duration-300"
+            className="group mt-2 mb-6 flex items-center gap-4 py-5 border-y border-amber-400/40 hover:border-amber-400/70 transition-colors"
           >
             <BookmarkIcon className="w-7 h-7 shrink-0 text-amber-400" filled />
-            <span className="min-w-0">
-              <span className="block text-amber-200/60 text-xs tracking-wider mb-1">続きを読む</span>
-              <span className="block text-amber-100 truncate">
+            <span className="min-w-0 flex-1">
+              <span className="block text-amber-400/90 text-xs tracking-widest mb-1">続きを読む</span>
+              <span className="block text-lg text-amber-100 truncate">
                 {current.title}
                 {bookmarks[current.id].chapterTitle && (
                   <span className="ml-3 text-sm text-amber-200/60">{bookmarks[current.id].chapterTitle}</span>
                 )}
               </span>
             </span>
+            <span aria-hidden="true" className="text-amber-400/80 group-hover:translate-x-1 transition-transform">
+              →
+            </span>
           </Link>
         )}
 
-        {/* Search and Sort Controls */}
-        <div className="mb-8 space-y-4">
-          {/* Search Bar */}
-          <div className="relative">
-            <svg
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-200/40"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            <input
-              type="text"
-              aria-label="タイトル・著者名で検索"
-              placeholder="タイトル・著者名で検索..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-amber-200/5 border border-amber-200/20 rounded-lg text-amber-100 placeholder-amber-200/30 focus:outline-none focus:border-amber-200/40 transition-colors"
-            />
-          </div>
-
-          {/* Genre Filter */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="ジャンルで絞り込む">
-            {(['all', 'classic', 'modern', 'world'] as const).map((value) => (
+        {/* 絞り込み・並び替え・検索 */}
+        <div className="flex items-center justify-between gap-2 border-b border-amber-200/15">
+          <div className="flex gap-4 sm:gap-6" role="group" aria-label="ジャンルで絞り込む">
+            {(['all', ...GENRES] as const).map((value) => (
               <button
                 key={value}
+                type="button"
                 onClick={() => setGenre(value)}
                 aria-pressed={genre === value}
-                className={`px-4 py-2 text-sm rounded-full border transition-all ${
+                className={`py-3 -mb-px border-b tracking-wider whitespace-nowrap transition-colors ${
                   genre === value
-                    ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
-                    : 'bg-transparent border-amber-200/20 text-amber-200/50 hover:border-amber-200/30'
+                    ? 'border-amber-400 text-amber-100'
+                    : 'border-transparent text-amber-200/60 hover:text-amber-100'
                 }`}
               >
                 {value === 'all' ? 'すべて' : GENRE_LABELS[value]}
               </button>
             ))}
           </div>
-
-          {/* Sort Controls */}
-          <div className="flex items-center gap-3">
-            <span className="text-amber-200/40 text-sm">並び替え:</span>
-
-            {/* Mobile: Dropdown */}
+          <div className="flex items-center text-amber-200/70">
             <select
               value={sortType}
               onChange={(e) => setSortType(e.target.value as SortType)}
-              className="sm:hidden h-11 px-4 bg-amber-200/5 border border-amber-200/20 rounded-lg text-amber-100 text-sm focus:outline-none focus:border-amber-200/40 transition-colors"
+              aria-label="並び替え"
+              className="h-11 appearance-none bg-transparent text-sm text-right cursor-pointer hover:text-amber-100 transition-colors"
             >
-              <option value="number" className="bg-stone-900 text-amber-100">No順</option>
-              <option value="title" className="bg-stone-900 text-amber-100">タイトル順</option>
               <option value="year" className="bg-stone-900 text-amber-100">年代順</option>
+              <option value="title" className="bg-stone-900 text-amber-100">題名順</option>
+              <option value="number" className="bg-stone-900 text-amber-100">追加順</option>
             </select>
-
-            {/* Desktop: Buttons */}
-            <div className="hidden sm:flex gap-2">
-              <button
-                onClick={() => setSortType('number')}
-                aria-pressed={sortType === 'number'}
-                className={`px-4 py-2 text-sm rounded-lg border transition-all ${
-                  sortType === 'number'
-                    ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
-                    : 'bg-transparent border-amber-200/20 text-amber-200/50 hover:border-amber-200/30'
-                }`}
-              >
-                No順
-              </button>
-              <button
-                onClick={() => setSortType('title')}
-                aria-pressed={sortType === 'title'}
-                className={`px-4 py-2 text-sm rounded-lg border transition-all ${
-                  sortType === 'title'
-                    ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
-                    : 'bg-transparent border-amber-200/20 text-amber-200/50 hover:border-amber-200/30'
-                }`}
-              >
-                タイトル順
-              </button>
-              <button
-                onClick={() => setSortType('year')}
-                aria-pressed={sortType === 'year'}
-                className={`px-4 py-2 text-sm rounded-lg border transition-all ${
-                  sortType === 'year'
-                    ? 'bg-amber-200/20 border-amber-200/40 text-amber-100'
-                    : 'bg-transparent border-amber-200/20 text-amber-200/50 hover:border-amber-200/30'
-                }`}
-              >
-                年代順
-              </button>
-            </div>
-
             <button
+              type="button"
               onClick={toggleSortOrder}
-              className="ml-auto flex items-center gap-1 px-3 py-2 text-sm text-amber-200/50 hover:text-amber-200/80 transition-colors"
-              title={sortOrder === 'asc' ? '昇順' : '降順'}
+              aria-label={sortOrder === 'asc' ? '昇順（押すと降順）' : '降順（押すと昇順）'}
+              className="h-11 px-2 hover:text-amber-100 transition-colors"
             >
               <svg
                 className={`w-4 h-4 transition-transform ${sortOrder === 'desc' ? 'rotate-180' : ''}`}
                 fill="none"
                 stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 15l7-7 7 7"
-                />
+                <path d="M12 4v16M6 14l6 6 6-6" />
               </svg>
-              <span>{sortOrder === 'asc' ? '昇順' : '降順'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSearch}
+              aria-expanded={searchOpen}
+              aria-label={searchOpen ? '検索を閉じる' : '検索を開く'}
+              className="h-11 pl-2 -mr-1 pr-1 hover:text-amber-100 transition-colors"
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d={searchOpen ? 'M6 18L18 6M6 6l12 12' : 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'} />
+              </svg>
             </button>
           </div>
         </div>
+        {searchOpen && (
+          <input
+            ref={searchRef}
+            type="text"
+            aria-label="タイトル・著者名で検索"
+            placeholder="タイトル・著者名で検索"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full py-4 bg-transparent border-b border-amber-200/15 rounded-none text-amber-100 placeholder-amber-200/50 focus:outline-none focus:border-amber-400 transition-colors"
+          />
+        )}
 
-        {/* Book List */}
-        <div className="space-y-4">
-          {filteredAndSortedBooks.length > 0 ? (
-            filteredAndSortedBooks.map((book) => (
-              <BookItem
-                key={book.id}
-                book={book}
-                onClick={() => setSelectedBook(book)}
-                inProgress={isInProgress(bookmarks[book.id])}
-                finished={bookmarks[book.id]?.finished}
-              />
-            ))
-          ) : (
-            <div className="text-center py-12 text-amber-200/40">
-              <p>該当する本が見つかりませんでした</p>
-            </div>
-          )}
-        </div>
+        {showShelves ? (
+          GENRES.map((value) => {
+            const shelf = filteredAndSortedBooks.filter((book) => book.genre === value)
+            return (
+              <section key={value} aria-label={`${GENRE_LABELS[value]}の棚`} className="mt-8">
+                <div className="flex items-baseline gap-3">
+                  <h2 className="text-lg tracking-widest">{GENRE_LABELS[value]}</h2>
+                  <span className="text-xs text-amber-200/60">{shelf.length}冊</span>
+                </div>
+                <div className="bookcase mt-3 -mx-6">
+                  <div className="shelf px-6">
+                    {shelf.map((book) => (
+                      <BookSpine
+                        key={book.id}
+                        book={book}
+                        onClick={() => setSelectedBook(book)}
+                        inProgress={isInProgress(bookmarks[book.id])}
+                        finished={bookmarks[book.id]?.finished}
+                      />
+                    ))}
+                  </div>
+                  <div className="shelf-board" />
+                </div>
+              </section>
+            )
+          })
+        ) : filteredAndSortedBooks.length > 0 ? (
+          filteredAndSortedBooks.map((book) => (
+            <BookItem
+              key={book.id}
+              book={book}
+              onClick={() => setSelectedBook(book)}
+              inProgress={isInProgress(bookmarks[book.id])}
+              finished={bookmarks[book.id]?.finished}
+            />
+          ))
+        ) : (
+          <p className="text-center py-12 text-amber-200/60">該当する本が見つかりませんでした</p>
+        )}
       </section>
 
       {/* Footer */}
@@ -325,7 +316,7 @@ export function Library() {
                   <Link
                     to={`${selectedBook.path}/story`}
                     state={selectedInProgress ? { start: 'resume' } : undefined}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-lg transition-all duration-300"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-100 text-sm tracking-wider rounded-sm transition-all duration-300"
                   >
                     {selectedInProgress ? '続きから読む' : `${storyLabel(selectedBook)}を読む`}
                   </Link>
@@ -349,7 +340,7 @@ export function Library() {
                 )}
               </div>
             ) : (
-              <div className="inline-block px-8 py-3 bg-amber-200/5 border border-amber-200/20 text-amber-200/50 text-sm tracking-wider rounded-lg">
+              <div className="inline-block px-8 py-3 bg-amber-200/5 border border-amber-200/20 text-amber-200/50 text-sm tracking-wider rounded-sm">
                 Coming Soon
               </div>
             )}
