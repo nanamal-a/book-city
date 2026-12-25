@@ -90,5 +90,17 @@
   "perrault": ["#7a2a24", "#2b4a3a"],
   "pit": ["#2b2a26", "#5e1f17"],
   "horla": ["#3f4a44", "#1b1917"],
-  "final": ["#1f3a44", "#4a1a22"]
+  "final": ["#1f3a44", "#4a1a22"],
+  "utayomi": ["#2a4a3e"],
+  "musashi": ["#5a4a22"],
+  "kaijo": ["#2b3550"],
+  "rogoku": ["#2e2a30"],
+  "murasaki": ["#4a2f56"],
+  "gotaido": ["#24505a"],
+  "icho": ["#6e5420"],
+  "sandman": ["#5a4a2c", "#33201a"],
+  "goldbug": ["#8a6a24", "#2f4a34"],
+  "goodman": ["#2b3a2a", "#33201a"],
+  "empty": ["#33363e", "#5e1f17"],
+  "boule": ["#6b4a1c", "#1f2e42"]
 }

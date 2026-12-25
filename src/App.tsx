@@ -104,6 +104,18 @@ const PerraultStory = lazyStory(() => import('./data/perraultStory').then(m => m
 const PitStory = lazyStory(() => import('./data/pitStory').then(m => m.pitStoryData))
 const HorlaStory = lazyStory(() => import('./data/horlaStory').then(m => m.horlaStoryData))
 const FinalStory = lazyStory(() => import('./data/finalStory').then(m => m.finalStoryData))
+const UtayomiStory = lazyStory(() => import('./data/utayomiStory').then(m => m.utayomiStoryData))
+const MusashiStory = lazyStory(() => import('./data/musashiStory').then(m => m.musashiStoryData))
+const KaijoStory = lazyStory(() => import('./data/kaijoStory').then(m => m.kaijoStoryData))
+const RogokuStory = lazyStory(() => import('./data/rogokuStory').then(m => m.rogokuStoryData))
+const MurasakiStory = lazyStory(() => import('./data/murasakiStory').then(m => m.murasakiStoryData))
+const GotaidoStory = lazyStory(() => import('./data/gotaidoStory').then(m => m.gotaidoStoryData))
+const IchoStory = lazyStory(() => import('./data/ichoStory').then(m => m.ichoStoryData))
+const SandmanStory = lazyStory(() => import('./data/sandmanStory').then(m => m.sandmanStoryData))
+const GoldbugStory = lazyStory(() => import('./data/goldbugStory').then(m => m.goldbugStoryData))
+const GoodmanStory = lazyStory(() => import('./data/goodmanStory').then(m => m.goodmanStoryData))
+const EmptyStory = lazyStory(() => import('./data/emptyStory').then(m => m.emptyStoryData))
+const BouleStory = lazyStory(() => import('./data/bouleStory').then(m => m.bouleStoryData))
 
 function StoryLoading() {
   return (
@@ -217,6 +229,18 @@ function App() {
           <Route path="/pit/story" element={<PitStory />} />
           <Route path="/horla/story" element={<HorlaStory />} />
           <Route path="/final/story" element={<FinalStory />} />
+          <Route path="/utayomi/story" element={<UtayomiStory />} />
+          <Route path="/musashi/story" element={<MusashiStory />} />
+          <Route path="/kaijo/story" element={<KaijoStory />} />
+          <Route path="/rogoku/story" element={<RogokuStory />} />
+          <Route path="/murasaki/story" element={<MurasakiStory />} />
+          <Route path="/gotaido/story" element={<GotaidoStory />} />
+          <Route path="/icho/story" element={<IchoStory />} />
+          <Route path="/sandman/story" element={<SandmanStory />} />
+          <Route path="/goldbug/story" element={<GoldbugStory />} />
+          <Route path="/goodman/story" element={<GoodmanStory />} />
+          <Route path="/empty/story" element={<EmptyStory />} />
+          <Route path="/boule/story" element={<BouleStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
