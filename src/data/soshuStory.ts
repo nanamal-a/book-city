@@ -4,6 +4,7 @@ import type { StoryData } from './storyTypes'
 export const soshuStoryData: StoryData = {
   bookId: 'soshu',
   bookTitle: "楚囚之詩 現代語訳",
+  isVerse: true,
   source: {
     text: "原文：「北村透谷選集」岩波文庫、岩波書店。青空文庫（入力・校正：浜野智）のテキストを使用し、ルビと注を省きました。現代語訳は原文から新たに作成したもので、章分けと章題は本サイトによるものです。",
     url: "https://www.aozora.gr.jp/cards/000157/card834.html",

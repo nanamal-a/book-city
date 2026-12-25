@@ -13,6 +13,7 @@ import {
   type ReaderLineHeight,
   type ReaderTheme
 } from '../utils/readerSettings'
+import { chapterMinutes, formatMinutes } from '../utils/minutes'
 import { BookmarkIcon } from '../components'
 import { ChapterBody } from '../components/ChapterBody'
 import { useFocusTrap } from '../utils/useFocusTrap'
@@ -64,22 +65,6 @@ const THEME_LABELS: { value: ReaderTheme; label: string }[] = [
   { value: 'sepia', label: 'セピア' },
   { value: 'dark', label: '夜間' }
 ]
-
-// 読了時間の目安（日本語の黙読はおおよそ500字/分）
-const READING_CHARS_PER_MIN = 500
-
-function chapterMinutes(content: string): number {
-  return Math.max(1, Math.round(content.length / READING_CHARS_PER_MIN))
-}
-
-function formatMinutes(minutes: number): string {
-  if (minutes >= 60) {
-    const h = Math.floor(minutes / 60)
-    const m = minutes % 60
-    return m > 0 ? `約${h}時間${m}分` : `約${h}時間`
-  }
-  return `約${minutes}分`
-}
 
 // 「いま読んでいる行」にある段落を探す（段落は上から順に並んでいるので二分探索）
 function findReadingParagraph(root: ParentNode): { element: Element; index: number; ratio: number } | null {
@@ -262,6 +247,9 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const rangeRef = useRef(range)
   rangeRef.current = range
   const lastScrollAt = useRef(0)
+  // 「上へ戻る」は、読み進めている間は文字に重なるので隠し、上へ動かしたときだけ出す
+  const [showBackToTop, setShowBackToTop] = useState(false)
+  const lastScrollY = useRef(0)
   const scrollRemainder = useRef(0)
   // しおりへ移った直後の位置。読者が動かしたかどうかを見分ける
   const restoredAt = useRef<number | null>(null)
@@ -492,6 +480,11 @@ export function StoryReader({ storyData }: StoryReaderProps) {
 
     const handleScroll = () => {
       lastScrollAt.current = Date.now()
+      const moved = window.scrollY - lastScrollY.current
+      if (Math.abs(moved) > 8) {
+        lastScrollY.current = window.scrollY
+        setShowBackToTop(moved < 0 && window.scrollY > window.innerHeight)
+      }
       const position = window.scrollY + READING_LINE
       const found = findChapterAt(position)
       if (!found) return
@@ -862,6 +855,7 @@ export function StoryReader({ storyData }: StoryReaderProps) {
                 original={chapter.original}
                 originalLang={storyData.originalLang}
                 isDialogue={storyData.isDialogue}
+                isVerse={storyData.isVerse}
                 showOriginal={settings.showOriginal}
                 dividerClass={readerTheme.divider}
               />
@@ -910,7 +904,9 @@ export function StoryReader({ storyData }: StoryReaderProps) {
       {/* Back to Top Button */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: ensureChapter(chapters[0].id) ? 'auto' : 'smooth' })}
-        className="fixed bottom-6 right-6 w-12 h-12 bg-gold text-white rounded-full shadow-lg hover:bg-amber-600 transition-colors flex items-center justify-center z-30"
+        className={`fixed bottom-6 right-4 w-11 h-11 bg-gold text-white rounded-full shadow-lg hover:bg-amber-600 transition-[opacity,visibility,background-color] flex items-center justify-center z-30 ${
+          showBackToTop ? 'opacity-100 visible' : 'opacity-0 invisible'
+        }`}
         aria-label="ページトップへ"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
