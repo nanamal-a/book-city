@@ -22,6 +22,7 @@ export const casualEditions: Record<string, CasualEdition> = {
   ino: { load: () => import('./inoCasualStory').then((m) => m.inoCasual) },
   uta: { load: () => import('./utaCasualStory').then((m) => m.utaCasual) },
   fumi: { load: () => import('./fumiCasualStory').then((m) => m.fumiCasual) },
+  furyu: { load: () => import('./furyuCasualStory').then((m) => m.furyuCasual) },
   divinaCommedia: {
     load: () => import('./divinaCommediaCasualStory').then((m) => m.divinaCommediaCasual),
   },
