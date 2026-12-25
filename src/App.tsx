@@ -92,6 +92,18 @@ const DesireeStory = lazyStory(() => import('./data/desireeStory').then(m => m.d
 const FireStory = lazyStory(() => import('./data/fireStory').then(m => m.fireStoryData))
 const ColonyStory = lazyStory(() => import('./data/colonyStory').then(m => m.colonyStoryData))
 const GardenStory = lazyStory(() => import('./data/gardenStory').then(m => m.gardenStoryData))
+const OnimomoStory = lazyStory(() => import('./data/onimomoStory').then(m => m.onimomoStoryData))
+const AkatsukiStory = lazyStory(() => import('./data/akatsukiStory').then(m => m.akatsukiStoryData))
+const GiketsuStory = lazyStory(() => import('./data/giketsuStory').then(m => m.giketsuStoryData))
+const ShokikanStory = lazyStory(() => import('./data/shokikanStory').then(m => m.shokikanStoryData))
+const YokaiStory = lazyStory(() => import('./data/yokaiStory').then(m => m.yokaiStoryData))
+const BiwaStory = lazyStory(() => import('./data/biwaStory').then(m => m.biwaStoryData))
+const TakibiStory = lazyStory(() => import('./data/takibiStory').then(m => m.takibiStoryData))
+const KokoroStory = lazyStory(() => import('./data/kokoroStory').then(m => m.kokoroStoryData))
+const PerraultStory = lazyStory(() => import('./data/perraultStory').then(m => m.perraultStoryData))
+const PitStory = lazyStory(() => import('./data/pitStory').then(m => m.pitStoryData))
+const HorlaStory = lazyStory(() => import('./data/horlaStory').then(m => m.horlaStoryData))
+const FinalStory = lazyStory(() => import('./data/finalStory').then(m => m.finalStoryData))
 
 function StoryLoading() {
   return (
@@ -193,6 +205,18 @@ function App() {
           <Route path="/fire/story" element={<FireStory />} />
           <Route path="/colony/story" element={<ColonyStory />} />
           <Route path="/garden/story" element={<GardenStory />} />
+          <Route path="/onimomo/story" element={<OnimomoStory />} />
+          <Route path="/akatsuki/story" element={<AkatsukiStory />} />
+          <Route path="/giketsu/story" element={<GiketsuStory />} />
+          <Route path="/shokikan/story" element={<ShokikanStory />} />
+          <Route path="/yokai/story" element={<YokaiStory />} />
+          <Route path="/biwa/story" element={<BiwaStory />} />
+          <Route path="/takibi/story" element={<TakibiStory />} />
+          <Route path="/kokoro/story" element={<KokoroStory />} />
+          <Route path="/perrault/story" element={<PerraultStory />} />
+          <Route path="/pit/story" element={<PitStory />} />
+          <Route path="/horla/story" element={<HorlaStory />} />
+          <Route path="/final/story" element={<FinalStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
