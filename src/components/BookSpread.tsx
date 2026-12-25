@@ -7,7 +7,7 @@ import { useFocusTrap } from '../utils/useFocusTrap'
 
 interface BookSpreadProps {
   book: Book
-  bookmark?: Bookmark
+  bookmark: Bookmark | undefined
   onClose: () => void
 }
 
@@ -64,7 +64,7 @@ export function BookSpread({ book, bookmark, onClose }: BookSpreadProps) {
           <p className="text-[#553a1c] text-xs tracking-widest mb-4">{book.year}</p>
           <h2
             className="book-page-title text-[#24170b] font-mincho"
-            style={{ '--longest': longest } as React.CSSProperties}
+            style={{ '--longest': longest }}
           >
             {titleParts.map((part, index) => (
               <span key={index} className="inline-block">{part}</span>

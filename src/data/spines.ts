@@ -1,6 +1,8 @@
 // tools/spines が書き出す。手で直さない
+import type { BookId } from './books'
+
 // 背表紙の画像の表示寸法（px）
-export const spineSizes: Record<string, [width: number, height: number]> = {
+export const spineSizes: Record<BookId, readonly [width: number, height: number]> = {
   ningenShikkaku: [53, 250],
   maihime: [53, 262],
   divinaCommedia: [51, 293],

@@ -6,8 +6,8 @@ import { BookmarkIcon } from './BookmarkIcon'
 interface BookItemProps {
   book: Book
   onClick: () => void
-  inProgress?: boolean
-  finished?: boolean
+  inProgress: boolean
+  finished: boolean | undefined
 }
 
 // 目次の1行。箱で囲まず、細い罫線だけで区切る

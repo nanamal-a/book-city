@@ -1,13 +1,13 @@
 import { Component, type ReactNode } from 'react'
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
-  state = { hasError: false }
+  override state = { hasError: false }
 
   static getDerivedStateFromError() {
     return { hasError: true }
   }
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children
     return (
       <div className="min-h-screen bg-paper text-ink font-serif-jp flex flex-col items-center justify-center gap-6 px-6 text-center">

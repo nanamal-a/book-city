@@ -1,6 +1,8 @@
-// tools/stories/check.mjs が書き出す。手で直さない
+// tools/stories/check.ts が書き出す。手で直さない
+import type { BookId } from './books'
+
 // 読了時間の目安（分）
-export const bookMinutes: Record<string, number> = {
+export const bookMinutes: Record<BookId, number> = {
   ningenShikkaku: 149,
   maihime: 34,
   divinaCommedia: 493,

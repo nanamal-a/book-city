@@ -30,3 +30,8 @@ npm-debug.log*
 # Backup folder (created during migration)
 backup
 /scripts/extract-stories.cjs
+
+# Tool output
+__pycache__
+*.tsbuildinfo
+.type-coverage

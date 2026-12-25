@@ -7,15 +7,15 @@ export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
   useEffect(() => {
     const container = ref.current
     if (!active || !container) return
-    const previous = document.activeElement as HTMLElement | null
+    const previous = document.activeElement
     if (!container.contains(previous)) container.focus({ preventScroll: true })
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
       const items = container.querySelectorAll<HTMLElement>(FOCUSABLE)
-      if (items.length === 0) return
       const first = items[0]
       const last = items[items.length - 1]
+      if (!first || !last) return
       const current = document.activeElement
       const isOutside = !container.contains(current) || current === container
       if (e.shiftKey && (isOutside || current === first)) {
@@ -29,7 +29,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement>, active: boolean) {
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
-      previous?.focus({ preventScroll: true })
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
     }
   }, [ref, active])
 }

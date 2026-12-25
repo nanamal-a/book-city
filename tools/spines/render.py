@@ -83,5 +83,5 @@ if __name__=='__main__':
     # 棚板の小口（上に光の縁、下に繰形の影）と、奥の板
     wood('_board',66,1200,lambda y:.42*(.85+1.5*np.exp(-(y/.07)**2)-.55*np.exp(-((y-.62)/.05)**2)+.35*np.exp(-((y-.72)/.05)**2)-.45*smooth(.8,1,y)))
     wood('_back',600,1200,lambda y:.20+0*y)
-    o='// tools/spines が書き出す。手で直さない\n// 背表紙の画像の表示寸法（px）\nexport const spineSizes: Record<string, [width: number, height: number]> = {\n'+''.join(f"  {L['id']}: [{L['w']}, {L['h']}],\n" for L in Ls)+'}\n'
+    o='// tools/spines が書き出す。手で直さない\nimport type { BookId } from \'./books\'\n\n// 背表紙の画像の表示寸法（px）\nexport const spineSizes: Record<BookId, readonly [width: number, height: number]> = {\n'+''.join(f"  {L['id']}: [{L['w']}, {L['h']}],\n" for L in Ls)+'}\n'
     open(ROOT+'/src/data/spines.ts','w').write(o)
