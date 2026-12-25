@@ -36,6 +36,9 @@ const UsherStory = lazyStory(() => import('./data/usherStory').then(m => m.usher
 const OtsuStory = lazyStory(() => import('./data/otsuStory').then(m => m.otsuStoryData))
 const AliceStory = lazyStory(() => import('./data/aliceStory').then(m => m.aliceStoryData))
 const GojuStory = lazyStory(() => import('./data/gojuStory').then(m => m.gojuStoryData))
+const FuryuStory = lazyStory(() => import('./data/furyuStory').then(m => m.furyuStoryData))
+const MorgueStory = lazyStory(() => import('./data/morgueStory').then(m => m.morgueStoryData))
+const KagamiStory = lazyStory(() => import('./data/kagamiStory').then(m => m.kagamiStoryData))
 
 function StoryLoading() {
   return (
@@ -81,6 +84,9 @@ function App() {
           <Route path="/otsu/story" element={<OtsuStory />} />
           <Route path="/alice/story" element={<AliceStory />} />
           <Route path="/goju/story" element={<GojuStory />} />
+          <Route path="/furyu/story" element={<FuryuStory />} />
+          <Route path="/morgue/story" element={<MorgueStory />} />
+          <Route path="/kagami/story" element={<KagamiStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
