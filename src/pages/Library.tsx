@@ -249,17 +249,19 @@ export function Library() {
                   <h2 className="text-lg tracking-widest">{GENRE_LABELS[value]}</h2>
                   <span className="text-xs text-amber-200/60">{shelf.length}冊</span>
                 </div>
-                <div className="shelf -mx-6 px-6">
-                  {shelf.map((book, index) => (
-                    <BookSpine
-                      key={book.id}
-                      book={book}
-                      index={index}
-                      onClick={() => setSelectedBook(book)}
-                      inProgress={isInProgress(bookmarks[book.id])}
-                      finished={bookmarks[book.id]?.finished}
-                    />
-                  ))}
+                <div className="bookcase mt-3 -mx-6">
+                  <div className="shelf px-6">
+                    {shelf.map((book) => (
+                      <BookSpine
+                        key={book.id}
+                        book={book}
+                        onClick={() => setSelectedBook(book)}
+                        inProgress={isInProgress(bookmarks[book.id])}
+                        finished={bookmarks[book.id]?.finished}
+                      />
+                    ))}
+                  </div>
+                  <div className="shelf-board" />
                 </div>
               </section>
             )

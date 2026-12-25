@@ -7,12 +7,28 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // 本文データのチャンク（js）と画像も precache して通勤中などオフラインでも読めるようにする
+      // 画面と画像は precache する。本文は重いので、一度開いた本だけを保存してオフラインで読めるようにする
       workbox: {
         globPatterns: ['**/*.{js,css,html,webp,png,svg,ico}'],
+        globIgnores: ['**/*Story-*.js'],
         navigateFallback: 'index.html',
-        // 一度使ったフォントはオフラインでも使えるようにする
+        // 一度使ったフォントと本文はオフラインでも使えるようにする
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/\w+Story-[\w-]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'stories',
+              expiration: { maxEntries: 200 },
+              plugins: [
+                {
+                  // デプロイで消えた古いファイルには index.html が返るので、それは保存しない
+                  cacheWillUpdate: async ({ response }) =>
+                    response.ok && /javascript/.test(response.headers.get('content-type') ?? '') ? response : null
+                }
+              ]
+            }
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
             handler: 'StaleWhileRevalidate',
