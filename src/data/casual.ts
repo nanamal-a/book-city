@@ -15,6 +15,13 @@ export const casualEditions: Record<string, CasualEdition> = {
   taki: { load: () => import('./takiCasualStory').then((m) => m.takiCasual) },
   maihime: { load: () => import('./maihimeCasualStory').then((m) => m.maihimeCasual) },
   takekurabe: { load: () => import('./takekurabeCasualStory').then((m) => m.takekurabeCasual) },
+  nigorie: { load: () => import('./nigorieCasualStory').then((m) => m.nigorieCasual) },
+  jusanya: { load: () => import('./jusanyaCasualStory').then((m) => m.jusanyaCasual) },
+  otsu: { load: () => import('./otsuCasualStory').then((m) => m.otsuCasual) },
+  tosa: { load: () => import('./tosaCasualStory').then((m) => m.tosaCasual) },
+  ino: { load: () => import('./inoCasualStory').then((m) => m.inoCasual) },
+  uta: { load: () => import('./utaCasualStory').then((m) => m.utaCasual) },
+  fumi: { load: () => import('./fumiCasualStory').then((m) => m.fumiCasual) },
   divinaCommedia: {
     load: () => import('./divinaCommediaCasualStory').then((m) => m.divinaCommediaCasual),
   },
