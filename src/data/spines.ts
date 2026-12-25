@@ -146,4 +146,12 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   genji: [46, 360],
   okagami: [46, 242],
   kagero: [46, 306],
+  star: [51, 300],
+  kogane: [44, 262],
+  waka: [55, 300],
+  samidare: [47, 250],
+  kageronaka: [49, 318],
+  kakurenbo: [47, 256],
+  shimo: [53, 256],
+  yabu: [50, 244],
 }

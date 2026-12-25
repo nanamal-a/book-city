@@ -146,4 +146,12 @@ export const bookMinutes: Record<BookId, number> = {
   genji: 96,
   okagami: 39,
   kagero: 79,
+  star: 23,
+  kogane: 76,
+  waka: 62,
+  samidare: 30,
+  kageronaka: 105,
+  kakurenbo: 25,
+  shimo: 63,
+  yabu: 69,
 }
