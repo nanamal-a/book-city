@@ -26,8 +26,5 @@ export const casualEditions: Record<string, CasualEdition> = {
   divinaCommedia: {
     load: () => import('./divinaCommediaCasualStory').then((m) => m.divinaCommediaCasual),
   },
-  faust: {
-    load: () => import('./faustCasualStory').then((m) => m.faustCasual),
-    note: 'くだけた訳は、いまのところ第一部だけです。第二部はふつうの訳になります。',
-  },
+  faust: { load: () => import('./faustCasualStory').then((m) => m.faustCasual) },
 }
