@@ -50,6 +50,16 @@ const TellStory = lazyStory(() => import('./data/tellStory').then(m => m.tellSto
 const GiantStory = lazyStory(() => import('./data/giantStory').then(m => m.giantStoryData))
 const NightStory = lazyStory(() => import('./data/nightStory').then(m => m.nightStoryData))
 const LeafStory = lazyStory(() => import('./data/leafStory').then(m => m.leafStoryData))
+const FumiStory = lazyStory(() => import('./data/fumiStory').then(m => m.fumiStoryData))
+const RyutanStory = lazyStory(() => import('./data/ryutanStory').then(m => m.ryutanStoryData))
+const NokiStory = lazyStory(() => import('./data/nokiStory').then(m => m.nokiStoryData))
+const UtsuStory = lazyStory(() => import('./data/utsuStory').then(m => m.utsuStoryData))
+const YubiwaStory = lazyStory(() => import('./data/yubiwaStory').then(m => m.yubiwaStoryData))
+const WallStory = lazyStory(() => import('./data/wallStory').then(m => m.wallStoryData))
+const HollowStory = lazyStory(() => import('./data/hollowStory').then(m => m.hollowStoryData))
+const RedheadStory = lazyStory(() => import('./data/redheadStory').then(m => m.redheadStoryData))
+const TwentyStory = lazyStory(() => import('./data/twentyStory').then(m => m.twentyStoryData))
+const CopStory = lazyStory(() => import('./data/copStory').then(m => m.copStoryData))
 
 function StoryLoading() {
   return (
@@ -109,6 +119,16 @@ function App() {
           <Route path="/giant/story" element={<GiantStory />} />
           <Route path="/night/story" element={<NightStory />} />
           <Route path="/leaf/story" element={<LeafStory />} />
+          <Route path="/fumi/story" element={<FumiStory />} />
+          <Route path="/ryutan/story" element={<RyutanStory />} />
+          <Route path="/noki/story" element={<NokiStory />} />
+          <Route path="/utsu/story" element={<UtsuStory />} />
+          <Route path="/yubiwa/story" element={<YubiwaStory />} />
+          <Route path="/wall/story" element={<WallStory />} />
+          <Route path="/hollow/story" element={<HollowStory />} />
+          <Route path="/redhead/story" element={<RedheadStory />} />
+          <Route path="/twenty/story" element={<TwentyStory />} />
+          <Route path="/cop/story" element={<CopStory />} />
           <Route path="/:bookId" element={<ComingSoon />} />
           <Route path="*" element={<ComingSoon />} />
         </Routes>
