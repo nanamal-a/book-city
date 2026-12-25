@@ -56,5 +56,15 @@
   "bohemia": ["#4b2036", "#1f2e42"],
   "cask": ["#4a1a22", "#1b1917"],
   "devoted": ["#2b4a3a", "#8a5226"],
-  "rocket": ["#1f2e42", "#7a2a24"]
+  "rocket": ["#1f2e42", "#7a2a24"],
+  "sarashina": ["#5a3a4e"],
+  "kojiki": ["#6b2a1e"],
+  "wajinden": ["#2f3f36"],
+  "monkey": ["#3a2a1c", "#5e1f17"],
+  "window": ["#2b4a3a", "#1b1917"],
+  "owl": ["#26323a", "#6b4a1c"],
+  "redchief": ["#7a2a1c", "#33201a"],
+  "witch": ["#6b4a1c", "#4a1a22"],
+  "blue": ["#1c3050", "#1b1917"],
+  "hunger": ["#47443a", "#1b1917"]
 }
