@@ -149,5 +149,13 @@
   "samidare": ["#46587a"],
   "shimo": ["#6a7078"],
   "kakurenbo": ["#7a3a2a"],
-  "yabu": ["#5a6a30"]
+  "yabu": ["#5a6a30"],
+  "kageroge": ["#4a4660"],
+  "hahaki": ["#3f5a50"],
+  "suetsu": ["#a8443a"],
+  "momiji": ["#b0562a"],
+  "imado": ["#3a3550"],
+  "silk": ["#7a4a5e", "#2a2430"],
+  "button": ["#2f4a4a", "#5a2a1e"],
+  "copper": ["#6a3a20", "#24382c"]
 }

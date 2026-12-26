@@ -154,4 +154,12 @@ export const bookMinutes: Record<BookId, number> = {
   kakurenbo: 25,
   shimo: 63,
   yabu: 69,
+  copper: 51,
+  suetsu: 41,
+  silk: 10,
+  button: 52,
+  hahaki: 76,
+  momiji: 51,
+  imado: 81,
+  kageroge: 109,
 }
