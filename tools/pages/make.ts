@@ -44,7 +44,7 @@ function writePage(path: string, title: string, description: string, image: stri
   writeFileSync(file, template.replace(TITLE, `<title>${escape(title)}</title>`).replace(META, meta))
 }
 
-writePage('/', SITE_TITLE, '読みにくかったあの名作を、いまの言葉で。古文・近代文学・海外の名作を、現代語訳と原文の対訳で読めます。', '_top')
+writePage('/', SITE_TITLE, '一千年前の物語を、いまの言葉で。古文・近代文学・海外の名作を、現代語訳と原文の対訳で読めます。', '_top')
 for (const book of books) {
   const by = `${book.author}『${book.title}』。${book.description}。`
   if (book.hasStory)

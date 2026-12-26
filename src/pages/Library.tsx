@@ -209,7 +209,7 @@ export function Library() {
             Classics in Modern Japanese
           </p>
           <h1 className="text-5xl md:text-6xl text-amber-100/90 tracking-wider my-3">Library</h1>
-          <p className="text-amber-200/70 text-sm tracking-wider">読みにくかったあの名作を、いまの言葉で。</p>
+          <p className="text-amber-200/70 text-sm tracking-wider">一千年前の物語を、いまの言葉で。</p>
         </div>
       </section>
 
