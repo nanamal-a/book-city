@@ -170,4 +170,12 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   kwaidan: [54, 272],
   aburaji: [53, 256],
   katsu: [47, 262],
+  beryl: [57, 328],
+  suma: [49, 356],
+  bosco: [57, 376],
+  modest: [57, 320],
+  yamiyo: [47, 262],
+  hanago: [53, 268],
+  wasure: [50, 250],
+  akashi: [46, 276],
 }
