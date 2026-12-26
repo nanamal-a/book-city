@@ -245,4 +245,10 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   tobermory: [54, 300],
   bonheur: [48, 290],
   openboat: [51, 341],
+  vanka: [54, 279],
+  heidegger: [57, 358],
+  nos: [57, 293],
+  bottle: [51, 331],
+  kaidoki: [49, 273],
+  seikenji: [53, 282],
 }

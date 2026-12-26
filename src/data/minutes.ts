@@ -245,4 +245,10 @@ export const bookMinutes: Record<BookId, number> = {
   tobermory: 16,
   bonheur: 11,
   openboat: 45,
+  vanka: 8,
+  heidegger: 20,
+  nos: 52,
+  bottle: 60,
+  kaidoki: 37,
+  seikenji: 3,
 }
