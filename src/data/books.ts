@@ -13,7 +13,7 @@ interface BookEntry {
   subtitle?: string
   author: string
   year: string
-  // year が西暦の数字で始まらないときの並び替え用
+  // year が西暦の数字で始まらないときの並び替え用。同じ作品の巻は、小数で巻の順にする
   sortYear?: number
   description: string
   genre: Genre
@@ -2691,7 +2691,7 @@ const entries = [
     title: '源氏物語（若紫）',
     author: '紫式部',
     year: '1008頃',
-    sortYear: 1008,
+    sortYear: 1008.2,
     description: '北山で見かけた、藤壺に似た少女',
     genre: 'classic',
     path: '/waka',
@@ -2816,7 +2816,7 @@ const entries = [
     title: '源氏物語（末摘花）',
     author: '紫式部',
     year: '1008頃',
-    sortYear: 1008,
+    sortYear: 1008.3,
     description: '荒れた屋敷で琴をひく、姫君のうわさ',
     genre: 'classic',
     path: '/suetsu',
@@ -2873,7 +2873,7 @@ const entries = [
     title: '源氏物語（帚木・空蝉）',
     author: '紫式部',
     year: '1008頃',
-    sortYear: 1008,
+    sortYear: 1008.1,
     description: '雨の夜の恋の品定めと、なびかない人',
     genre: 'classic',
     path: '/hahaki',
@@ -2892,7 +2892,7 @@ const entries = [
     title: '源氏物語（紅葉賀・花宴）',
     author: '紫式部',
     year: '1008頃',
-    sortYear: 1008,
+    sortYear: 1008.4,
     description: '舞の晴れ姿のかげの、言えない秘密',
     genre: 'classic',
     path: '/momiji',
