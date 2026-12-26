@@ -159,4 +159,5 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   silk: [48, 313],
   button: [51, 414],
   hahaki: [55, 354],
+  momiji: [46, 356],
 }

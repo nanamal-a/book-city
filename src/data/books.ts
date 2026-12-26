@@ -2886,6 +2886,25 @@ const entries = [
       author: { hiragana: 'むらさきしきぶ', romaji: 'murasakishikibu' },
     },
   },
+  {
+    id: 'momiji',
+    number: '157',
+    title: '源氏物語（紅葉賀・花宴）',
+    author: '紫式部',
+    year: '1008頃',
+    sortYear: 1008,
+    description: '舞の晴れ姿のかげの、言えない秘密',
+    genre: 'classic',
+    path: '/momiji',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['源氏物語', '紅葉賀', '花宴', '朧月夜', '光源氏'],
+    reading: {
+      title: { hiragana: 'げんじものがたりもみじのがはなのえん', romaji: 'genjimonogatarimomijinogahananoen' },
+      author: { hiragana: 'むらさきしきぶ', romaji: 'murasakishikibu' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う
