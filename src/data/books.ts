@@ -2923,6 +2923,25 @@ const entries = [
       author: { hiragana: 'ひろつりゅうろう', romaji: 'hirotsuryuurou' },
     },
   },
+  {
+    id: 'kageroge',
+    number: '159',
+    title: '蜻蛉日記（下巻）',
+    author: '藤原道綱母',
+    year: '974頃',
+    sortYear: 974,
+    description: '遠のく夫、育つ息子、迎えた娘',
+    genre: 'classic',
+    path: '/kageroge',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['蜻蛉日記', '右大将道綱母', '藤原兼家'],
+    reading: {
+      title: { hiragana: 'かげろうにっきげかん', romaji: 'kageronikkigekan' },
+      author: { hiragana: 'ふじわらのみちつなのはは', romaji: 'fujiwaranomichitsunanohaha' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う

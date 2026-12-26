@@ -161,4 +161,5 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   hahaki: [55, 354],
   momiji: [46, 356],
   imado: [47, 262],
+  kageroge: [52, 306],
 }
