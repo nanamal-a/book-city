@@ -2905,6 +2905,24 @@ const entries = [
       author: { hiragana: 'むらさきしきぶ', romaji: 'murasakishikibu' },
     },
   },
+  {
+    id: 'imado',
+    number: '158',
+    title: '今戸心中',
+    author: '広津柳浪',
+    year: '1896',
+    description: '吉原の冬、去る人と通いつめる人',
+    genre: 'modern',
+    path: '/imado',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['柳浪', '吉原'],
+    reading: {
+      title: { hiragana: 'いまどしんじゅう', romaji: 'imadoshinjuu' },
+      author: { hiragana: 'ひろつりゅうろう', romaji: 'hirotsuryuurou' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う
