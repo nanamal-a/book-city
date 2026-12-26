@@ -3055,6 +3055,42 @@ const entries = [
       author: { hiragana: 'こいずみやくも', romaji: 'koizumiyakumo' },
     },
   },
+  {
+    id: 'aburaji',
+    number: '166',
+    title: '油地獄',
+    author: '斎藤緑雨',
+    year: '1891',
+    description: 'まじめな書生が、芸者に思いつめる',
+    genre: 'modern',
+    path: '/aburaji',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['緑雨'],
+    reading: {
+      title: { hiragana: 'あぶらじごく', romaji: 'aburajigoku' },
+      author: { hiragana: 'さいとうりょくう', romaji: 'saitouryokuu' },
+    },
+  },
+  {
+    id: 'katsu',
+    number: '167',
+    title: '活人形',
+    author: '泉鏡花',
+    year: '1893',
+    description: '鎌倉の古屋敷に、探偵がしのびこむ',
+    genre: 'modern',
+    path: '/katsu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['鏡花', '探偵小説'],
+    reading: {
+      title: { hiragana: 'いきにんぎょう', romaji: 'ikiningyou' },
+      author: { hiragana: 'いずみきょうか', romaji: 'izumikyouka' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う

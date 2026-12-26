@@ -168,4 +168,6 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   crystal: [57, 279],
   aoi: [46, 296],
   kwaidan: [54, 272],
+  aburaji: [53, 256],
+  katsu: [47, 262],
 }
