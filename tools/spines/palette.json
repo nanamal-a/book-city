@@ -173,5 +173,13 @@
   "wasure": ["#4f6048"],
   "bosco": ["#33472f", "#4a1f22"],
   "beryl": ["#3a2440", "#1f4a40"],
-  "modest": ["#5a3a2a", "#2a3a4a"]
+  "modest": ["#5a3a2a", "#2a3a4a"],
+  "mio": ["#2f5a68"],
+  "yomogi": ["#55663a"],
+  "torikaji": ["#2a3f5c"],
+  "akiya": ["#5c4a34"],
+  "kuzu": ["#4a5c3a"],
+  "identity": ["#2c3a52", "#5a2a30"],
+  "bachelor": ["#4a2f3a", "#2a3a30"],
+  "whistle": ["#3a4448", "#4a3420"]
 }

@@ -178,4 +178,12 @@ export const bookMinutes: Record<BookId, number> = {
   hanago: 33,
   wasure: 17,
   akashi: 53,
+  bachelor: 42,
+  whistle: 41,
+  yomogi: 36,
+  kuzu: 46,
+  mio: 43,
+  identity: 36,
+  torikaji: 18,
+  akiya: 36,
 }

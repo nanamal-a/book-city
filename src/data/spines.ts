@@ -178,4 +178,12 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   hanago: [53, 268],
   wasure: [50, 250],
   akashi: [46, 276],
+  bachelor: [51, 320],
+  whistle: [57, 403],
+  yomogi: [49, 336],
+  kuzu: [44, 244],
+  mio: [46, 300],
+  identity: [51, 309],
+  torikaji: [50, 268],
+  akiya: [44, 262],
 }
