@@ -69,7 +69,7 @@ def bake_top(base):
     image = ImageEnhance.Brightness(base).enhance(1.25)
     draw = ImageDraw.Draw(image)
     draw.text((W / 2, 265), 'Library', font=font(150), fill='#fef3c7', anchor='mm')
-    draw.text((W / 2, 410), '読みにくかったあの名作を、いまの言葉で。', font=font(38), fill='#e5cf9d', anchor='mm')
+    draw.text((W / 2, 410), '一千年前の物語を、いまの言葉で。', font=font(38), fill='#e5cf9d', anchor='mm')
     save(image, '_top')
 
 

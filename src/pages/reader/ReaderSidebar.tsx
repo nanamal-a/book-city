@@ -49,7 +49,7 @@ function CollapsibleSection({
         aria-expanded={isOpen}
         className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors text-sm font-medium ${
           hasActiveChapter
-            ? 'bg-gold/10 text-gold'
+            ? 'bg-gold/10 text-gold-ink'
             : 'bg-ink/5 text-ink/80 hover:bg-ink/10'
         }`}
       >
@@ -69,9 +69,10 @@ function CollapsibleSection({
             <li key={chapter.id}>
               <button
                 onClick={() => onChapterClick(chapter.id)}
+                aria-current={activeChapter === chapter.id ? 'true' : undefined}
                 className={`w-full text-left px-4 py-2 rounded-lg transition-colors text-sm ${
                   activeChapter === chapter.id
-                    ? 'bg-gold/20 text-gold font-medium'
+                    ? 'bg-gold/15 text-gold-ink font-medium'
                     : 'hover:bg-ink/5 text-ink/60'
                 }`}
               >
@@ -129,7 +130,7 @@ export function ReaderSidebar({ storyData, book, activeChapter, isOpen, onClose,
           <div className="p-6 border-b border-ink/10 flex items-center justify-between">
             <div>
               <h2 className="font-mincho text-xl">目次</h2>
-              <p className="text-xs text-ink/40 mt-1">読了目安 {formatMinutes(totalMinutes)}</p>
+              <p className="text-xs text-ink/70 mt-1">読了目安 {formatMinutes(totalMinutes)}</p>
             </div>
             <button
               onClick={onClose}
@@ -163,9 +164,10 @@ export function ReaderSidebar({ storyData, book, activeChapter, isOpen, onClose,
                   <li key={chapter.id}>
                     <button
                       onClick={() => onChapterClick(chapter.id)}
+                      aria-current={activeChapter === chapter.id ? 'true' : undefined}
                       className={`w-full text-left px-4 py-3 rounded-lg transition-colors text-sm ${
                         activeChapter === chapter.id
-                          ? 'bg-gold/20 text-gold font-medium'
+                          ? 'bg-gold/15 text-gold-ink font-medium'
                           : 'hover:bg-ink/5 text-ink/70'
                       }`}
                     >

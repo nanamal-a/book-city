@@ -51,7 +51,7 @@ function DialogueBody({ content, dividerClass }: { content: string; dividerClass
         if (part.type === 'speaker') {
           return (
             <div key={index} data-p data-b={part.block} className="mt-8 mb-4">
-              <span className="inline-block px-4 py-1.5 bg-gold/20 text-gold font-medium rounded-full text-sm leading-normal">
+              <span className="inline-block px-4 py-1.5 bg-gold/15 text-gold-ink font-medium rounded-full text-sm leading-normal">
                 {part.content}
               </span>
               {part.note && <span className="ml-3 text-[0.875em] opacity-60">{part.note}</span>}

@@ -35,7 +35,7 @@ export function NingenShikkaku() {
             ← Libraryへ戻る
           </Link>
           <Link to="/ningen-shikkaku/story" className="text-ningen-red hover:text-red-700 text-sm transition-colors font-gothic">
-            現代語訳を読む →
+            本文を読む →
           </Link>
         </div>
       </div>
@@ -222,7 +222,7 @@ export function NingenShikkaku() {
       <section className="py-24 px-6 bg-gray-50">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-sm font-gothic tracking-widest mb-8 text-center text-ningen-red">
-            現代語訳
+            本文
           </h2>
 
           <div className="bg-white p-8 md:p-12 border border-gray-200 shadow-sm">

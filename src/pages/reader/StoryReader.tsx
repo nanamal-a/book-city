@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } fr
 import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import type { CasualText, StoryData } from '../../data/storyTypes'
-import { books } from '../../data/books'
+import { books, nextStory } from '../../data/books'
 import { casualEditions } from '../../data/casual'
 import { getBookmark, saveBookmark, isInProgress, type Bookmark } from '../../utils/bookmark'
 import { loadReaderSettings, saveReaderSettings, type ReaderSettings } from '../../utils/readerSettings'
@@ -75,11 +75,10 @@ export function StoryReader({ storyData }: StoryReaderProps) {
   const endRef = useRef<HTMLDivElement>(null)
   // 設定変更の前に読んでいた段落（変更後に同じ位置へ戻すため）
   const anchor = useRef<Anchor | null>(null)
-  const { book, nextBook } = useMemo(() => {
-    const readable = books.filter(b => b.hasStory)
-    const index = readable.findIndex(b => b.id === storyData.bookId)
-    return { book: readable[index], nextBook: readable[(index + 1) % readable.length] }
-  }, [storyData.bookId])
+  const { book, nextBook } = useMemo(
+    () => ({ book: books.find(b => b.id === storyData.bookId), nextBook: nextStory(storyData.bookId) }),
+    [storyData.bookId]
+  )
   const hasOriginal = useMemo(() => storyData.chapters.some(c => c.original), [storyData])
   const readerTheme = READER_THEMES[settings.theme]
 
@@ -125,6 +124,8 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     anchor.current = null
     // スクロール位置は丸められるので、残った端数を次に持ち越す（章を足すたびにずれていくのを防ぐ）
     window.scrollBy(0, distance() + scrollRemainder.current)
+    // 位置の直しは、読者が動かしたことに数えない（ブラウザが先に直していることもある）
+    lastScrollY.current = window.scrollY
     scrollRemainder.current += distance()
     if (Math.abs(scrollRemainder.current) > 1) scrollRemainder.current = 0
     if (restoredAt.current !== null) restoredAt.current = window.scrollY

@@ -9,10 +9,12 @@ interface BookSpineProps {
   finished: boolean | undefined
   // 棚の最初に見えている本か（画像を先に読む）
   first?: boolean
+  // 画像を読んでよいか
+  load: boolean
 }
 
 // 棚に立てた本の背表紙。画像は tools/spines で作る
-export function BookSpine({ book, onClick, inProgress, finished, first }: BookSpineProps) {
+export function BookSpine({ book, onClick, inProgress, finished, first, load }: BookSpineProps) {
   const { id, title, author, year } = book
   const size = spineSizes[id]
   const [failed, setFailed] = useState(false)
@@ -20,7 +22,9 @@ export function BookSpine({ book, onClick, inProgress, finished, first }: BookSp
 
   return (
     <button type="button" onClick={onClick} aria-label={`${title}（${author}、${year}）${state}`} className="spine">
-      {!failed ? (
+      {!load ? (
+        <span className="block" style={{ width: size[0], height: size[1] }} />
+      ) : !failed ? (
         <img
           src={`/images/spines/${id}.webp`}
           width={size[0]}

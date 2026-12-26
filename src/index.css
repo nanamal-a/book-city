@@ -7,6 +7,20 @@ body {
   @apply font-serif-jp;
 }
 
+/* 色の値。夜間の背景では、目次や設定の画面も暗くする */
+:root {
+  --ink: 26 26 46;
+  --paper: 245 240 232;
+  --panel: 255 255 255;
+  --gold-ink: 128 92 6;
+}
+.reader-dark {
+  --ink: 216 207 192;
+  --paper: 27 23 18;
+  --panel: 40 34 27;
+  --gold-ink: 222 176 74;
+}
+
 .vertical-text {
   writing-mode: vertical-rl;
   text-orientation: mixed;

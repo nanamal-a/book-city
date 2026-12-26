@@ -17,7 +17,7 @@ export function BookmarkModal({ onRestore, onClose }: { onRestore: () => void; o
         role="dialog"
         aria-modal="true"
         aria-label="続きから読みますか？"
-        className="bg-white text-ink rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
+        className="bg-panel text-ink rounded-2xl p-8 max-w-md w-11/12 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">
@@ -27,7 +27,7 @@ export function BookmarkModal({ onRestore, onClose }: { onRestore: () => void; o
           <h3 className="font-mincho text-xl text-ink mb-2">
             続きから読みますか？
           </h3>
-          <p className="text-ink/50 text-xs mb-6">読んだ場所は自動でしおりに保存されます</p>
+          <p className="text-ink/70 text-xs mb-6">読んだ場所は自動でしおりに保存されます</p>
           <div className="flex gap-4">
             <button
               onClick={onClose}

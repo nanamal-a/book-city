@@ -23,7 +23,7 @@ export function EditionSwitch({ casual: current, hasFailed, onSelect }: EditionS
           </button>
         ))}
       </div>
-      <p className="mt-2 text-xs opacity-60" role="status">
+      <p className="mt-2 text-xs opacity-75" role="status">
         {current && hasFailed
           ? 'やさしい訳を読み込めませんでした。電波のよい所で開き直してください。'
           : current

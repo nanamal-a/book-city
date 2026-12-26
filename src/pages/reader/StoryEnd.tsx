@@ -26,7 +26,7 @@ export function StoryEnd({ storyData, book, nextBook, endRef, dividerClass }: St
         {nextBook && nextBook.id !== storyData.bookId && (
           <Link
             to={`${nextBook.path}/story`}
-            className="w-full px-6 py-3 border border-gold/60 text-gold rounded-lg hover:bg-gold/10 transition-colors"
+            className="w-full px-6 py-3 border border-gold/60 text-gold-ink rounded-lg hover:bg-gold/10 transition-colors"
           >
             次の一冊：{nextBook.title}
           </Link>
