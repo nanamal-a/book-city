@@ -47,6 +47,7 @@ const entries = [
     implemented: true,
     hasStory: true,
     hasReview: true,
+    storyLabel: '本文',
     reading: {
       title: { hiragana: 'にんげんしっかく', romaji: 'ningenshikkaku' },
       author: { hiragana: 'だざいおさむ', romaji: 'dazaiosamu' },
@@ -1438,7 +1439,7 @@ const entries = [
     title: '火を熾す',
     author: 'ジャック・ロンドン',
     year: '1908',
-    description: '氷点下五十度の雪原を、男と犬が行く',
+    description: '氷点下五十度より寒い雪原を、男と犬が行く',
     genre: 'world',
     path: '/fire',
     implemented: true,
@@ -1907,7 +1908,7 @@ const entries = [
     title: '脂肪の塊',
     author: 'モーパッサン',
     year: '1880',
-    description: '馬車に乗りあわせた十人と、ひとりの娼婦',
+    description: '馬車に乗りあわせた、娼婦と九人の客',
     genre: 'world',
     path: '/boule',
     implemented: true,
@@ -2547,7 +2548,7 @@ const entries = [
     hasStory: true,
     hasReview: false,
     storyLabel: '日本語訳',
-    aliases: ['The Five Orange Pips', 'Arthur Conan Doyle', 'シャーロック・ホームズ', 'オレンジの種五つ'],
+    aliases: ['Sherlock Holmes', 'The Five Orange Pips', 'Arthur Conan Doyle', 'シャーロック・ホームズ', 'オレンジの種五つ'],
     reading: {
       title: { hiragana: 'いつつのおれんじのたね', romaji: 'itsutsunoorenjinotane' },
       author: { hiragana: 'こなんどいる', romaji: 'konandoiru' },
@@ -3717,6 +3718,22 @@ export interface Book extends BookEntry {
 }
 
 export const books: readonly Book[] = entries
+
+// 書かれた年（並びかえ用）。同じ作品の巻は巻の順になる
+export function bookYear(book: Book): number {
+  return book.sortYear ?? parseInt(book.year)
+}
+
+// 読み終えたあとに勧める順。同じ棚の中を、作者ごとに古い作品から進む（源氏物語なら次の巻へ）
+const readingOrder = (['classic', 'modern', 'world'] as const).flatMap((genre) => {
+  const byYear = books.filter((book) => book.genre === genre && book.hasStory).sort((a, b) => bookYear(a) - bookYear(b))
+  return [...new Set(byYear.map((book) => book.author))].flatMap((author) => byYear.filter((book) => book.author === author))
+})
+
+export function nextStory(id: string): Book | undefined {
+  const index = readingOrder.findIndex((book) => book.id === id)
+  return readingOrder[(index + 1) % readingOrder.length]
+}
 
 export function storyLabel(book: Book): string {
   return book.storyLabel ?? '現代語訳'

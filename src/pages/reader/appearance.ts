@@ -17,5 +17,5 @@ export const LINE_HEIGHT_VALUES: Record<ReaderLineHeight, number> = {
 export const READER_THEMES: Record<ReaderTheme, { root: string; header: string; divider: string }> = {
   paper: { root: 'bg-paper text-ink', header: 'bg-paper/95 border-ink/10', divider: 'border-ink/20' },
   sepia: { root: 'bg-[#F2E5C9] text-[#4A3B28]', header: 'bg-[#F2E5C9]/95 border-[#4A3B28]/10', divider: 'border-[#4A3B28]/20' },
-  dark: { root: 'bg-[#1B1712] text-[#D8CFC0]', header: 'bg-[#1B1712]/95 border-[#D8CFC0]/10', divider: 'border-[#D8CFC0]/20' }
+  dark: { root: 'reader-dark bg-[#1B1712] text-[#D8CFC0]', header: 'bg-[#1B1712]/95 border-[#D8CFC0]/10', divider: 'border-[#D8CFC0]/20' }
 }

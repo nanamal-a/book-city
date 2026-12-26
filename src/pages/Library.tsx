@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Link, useNavigationType } from 'react-router-dom'
 import { BookItem, BookmarkIcon, BookSpread, Shelf } from '../components'
-import { books, GENRE_LABELS, type Book, type Genre } from '../data/books'
+import { bookYear, books, GENRE_LABELS, type Book, type Genre } from '../data/books'
 import { casualEditions } from '../data/casual'
 import { bookMinutes } from '../data/minutes'
 import { picks } from '../data/picks'
@@ -145,11 +145,11 @@ export function Library() {
       if (sortType === 'number') {
         comparison = parseInt(a.number) - parseInt(b.number)
       } else if (sortType === 'year') {
-        comparison = (a.sortYear ?? parseInt(a.year)) - (b.sortYear ?? parseInt(b.year))
+        comparison = bookYear(a) - bookYear(b)
       } else if (sortType === 'length') {
         comparison = bookMinutes[a.id] - bookMinutes[b.id]
       } else {
-        comparison = a.title.localeCompare(b.title, 'ja')
+        comparison = a.reading.title.hiragana.localeCompare(b.reading.title.hiragana, 'ja')
       }
       return sortOrder === 'asc' ? comparison : -comparison
     })
@@ -164,11 +164,12 @@ export function Library() {
   // 眺めるときは本棚、探すとき（絞り込み・検索）は目次
   const showShelves = genre === 'all' && !short && !casual && !author && normalize(searchQuery) === ''
   const shelves = [
-    { title: 'まずはこの10冊', items: PICKED },
-    { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES) },
+    { title: 'まずはこの10冊', items: PICKED, showList: undefined },
+    { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES), showList: () => setShort('on') },
     ...GENRES.map((value) => ({
       title: GENRE_LABELS[value],
       items: filteredAndSortedBooks.filter((book) => book.genre === value),
+      showList: () => setGenre(value),
     })),
   ]
   const showAll = () => {
@@ -330,7 +331,7 @@ export function Library() {
               type="button"
               onClick={() => setValue(value ? '' : 'on')}
               aria-pressed={value === 'on'}
-              className={`px-3.5 py-2 border rounded-sm tracking-wider transition-colors ${
+              className={`px-3.5 py-2.5 border rounded-sm tracking-wider transition-colors ${
                 value ? 'border-amber-400 text-amber-100' : 'border-amber-200/20 text-amber-200/60 hover:text-amber-100'
               }`}
             >
@@ -342,7 +343,7 @@ export function Library() {
               type="button"
               onClick={() => setAuthor('')}
               aria-label={`作家「${author}」の絞り込みをやめる`}
-              className="px-3.5 py-2 border border-amber-400 rounded-sm tracking-wider text-amber-100"
+              className="px-3.5 py-2.5 border border-amber-400 rounded-sm tracking-wider text-amber-100"
             >
               {author} ×
             </button>
@@ -351,7 +352,7 @@ export function Library() {
 
         {showShelves ? (
           <>
-            {shelves.map(({ title, items }, index) => (
+            {shelves.map(({ title, items, showList }, index) => (
               <Shelf
                 key={title}
                 title={title}
@@ -361,6 +362,10 @@ export function Library() {
                 scrollLeft={lastPosition.shelves[title] ?? 0}
                 onScroll={(scrollLeft) => { lastPosition.shelves[title] = scrollLeft }}
                 onSelect={setSelectedBook}
+                onShowList={showList && (() => {
+                  showList()
+                  controlsRef.current?.scrollIntoView()
+                })}
               />
             ))}
             <section aria-label="作家でさがす" className="mt-12">
@@ -371,7 +376,7 @@ export function Library() {
                     key={name}
                     type="button"
                     onClick={() => showAuthor(name)}
-                    className="px-3.5 py-2 border border-amber-200/20 rounded-sm tracking-wider text-amber-200/70 hover:text-amber-100 transition-colors"
+                    className="px-3.5 py-2.5 border border-amber-200/20 rounded-sm tracking-wider text-amber-200/70 hover:text-amber-100 transition-colors"
                   >
                     {name}
                     <span className="ml-2 text-xs text-amber-200/60">{count}</span>
@@ -381,7 +386,9 @@ export function Library() {
             </section>
           </>
         ) : filteredAndSortedBooks.length > 0 ? (
-          filteredAndSortedBooks.map((book) => (
+          <>
+            <p role="status" className="pt-5 text-xs text-amber-200/60">{filteredAndSortedBooks.length}冊</p>
+            {filteredAndSortedBooks.map((book) => (
             <BookItem
               key={book.id}
               book={book}
@@ -389,10 +396,12 @@ export function Library() {
               inProgress={isInProgress(bookmarks[book.id])}
               finished={bookmarks[book.id]?.finished}
             />
-          ))
+            ))}
+          </>
         ) : (
           <div className="text-center py-12 text-amber-200/60">
             <p>該当する本が見つかりませんでした</p>
+            <p className="mt-2 text-sm">まだ棚にない作品かもしれません</p>
             <button type="button" onClick={showAll} className="mt-4 p-2 text-amber-400 hover:text-amber-300 transition-colors">
               すべての棚を見る
             </button>

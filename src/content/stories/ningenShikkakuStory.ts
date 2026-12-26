@@ -2,7 +2,12 @@ import type { StoryData } from '../../data/storyTypes'
 
 export const ningenShikkakuStoryData: StoryData = {
   bookId: 'ningenShikkaku',
-  bookTitle: '人間失格 現代語訳',
+  bookTitle: '人間失格',
+  source: {
+    text: '本文は原文のままです。底本：「人間失格」新潮文庫、新潮社。青空文庫（入力：細渕真弓、校正：八巻美惠）のテキストを使用しました。',
+    url: 'https://www.aozora.gr.jp/cards/000035/card301.html',
+    urlLabel: '青空文庫の図書カード',
+  },
   chapters: [
   {
     "id": "chapter-0",

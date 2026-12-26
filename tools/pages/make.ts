@@ -18,6 +18,9 @@ if (!template.includes(META) || !template.includes(TITLE)) throw new Error('inde
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+// 検索エンジンに伝えるページの一覧
+const paths: string[] = []
+
 function writePage(path: string, title: string, description: string, image: string) {
   if (!existsSync(`dist/images/og/${image}.jpg`)) throw new Error(`共有用の絵 ${image}.jpg がない（sh tools/og/make.sh を実行する）`)
   const tags = [
@@ -33,9 +36,11 @@ function writePage(path: string, title: string, description: string, image: stri
     ['property', 'og:locale', 'ja_JP'],
     ['name', 'twitter:card', 'summary_large_image'],
   ] as const
-  const meta = tags.map(([kind, name, content]) => `<meta ${kind}="${name}" content="${escape(content)}">`).join('\n    ')
+  const canonical = `<link rel="canonical" href="${SITE_URL + path}">`
+  const meta = [canonical, ...tags.map(([kind, name, content]) => `<meta ${kind}="${name}" content="${escape(content)}">`)].join('\n    ')
   const file = path === '/' ? 'dist/index.html' : `dist${path}.html`
   mkdirSync(dirname(file), { recursive: true })
+  paths.push(path)
   writeFileSync(file, template.replace(TITLE, `<title>${escape(title)}</title>`).replace(META, meta))
 }
 
@@ -46,3 +51,7 @@ for (const book of books) {
     writePage(`${book.path}/story`, pageTitle(book, true), `${by}${storyLabel(book)}で読めます（${formatMinutes(bookMinutes[book.id])}）。`, book.id)
   if (book.hasReview) writePage(book.path, pageTitle(book, false), `${by}感想のページです（ネタバレあり）。`, book.id)
 }
+
+const urls = paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
+writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`)

@@ -12,12 +12,16 @@ export default {
         'gothic': ['"Zen Kaku Gothic New"', 'sans-serif'],
       },
       colors: {
-        'ink': '#1a1a2e',
-        'paper': '#f5f0e8',
+        // 本文の画面では、夜間の背景のときに index.css で入れ替える
+        'ink': 'rgb(var(--ink) / <alpha-value>)',
+        'paper': 'rgb(var(--paper) / <alpha-value>)',
+        'panel': 'rgb(var(--panel) / <alpha-value>)',
         'paper-dark': '#e8e0d0',
         'anger': '#c41e3a',
         'sorrow': '#1e3a5f',
         'gold': '#b8860b',
+        // 文字に使う金（地の色と見分けられる濃さ）
+        'gold-ink': 'rgb(var(--gold-ink) / <alpha-value>)',
         // Ningen Shikkaku
         'ningen': {
           'bg': '#f5f5f5',

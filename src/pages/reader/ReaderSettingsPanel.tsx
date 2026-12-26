@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 import type { ReaderFontSize, ReaderLineHeight, ReaderSettings, ReaderTheme } from '../../utils/readerSettings'
 
 interface Option<T> {
@@ -36,7 +38,7 @@ function OptionGroup<T extends string | boolean>({ title, options, value, onSele
 }) {
   return (
     <div>
-      <p className="text-xs text-ink/50 mb-2">{title}</p>
+      <p className="text-xs text-ink/70 mb-2">{title}</p>
       <div className="flex gap-2">
         {options.map((option) => (
           <button
@@ -64,11 +66,20 @@ interface ReaderSettingsPanelProps {
 }
 
 export function ReaderSettingsPanel({ settings, hasCasual, hasOriginal, onChange, onClose }: ReaderSettingsPanelProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  useFocusTrap(ref, true)
+
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="fixed top-16 right-4 z-50 bg-white text-ink rounded-2xl shadow-2xl border border-ink/10 p-5 w-72">
-        <h3 className="font-mincho text-sm mb-4 text-ink/60">読書設定</h3>
+      <div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-label="読書設定"
+        className="fixed top-16 right-4 z-50 bg-panel text-ink rounded-2xl shadow-2xl border border-ink/10 p-5 w-72 focus:outline-none"
+      >
+        <h3 className="font-mincho text-sm mb-4 text-ink/70">読書設定</h3>
         <div className="space-y-4">
           {hasCasual && (
             <OptionGroup title="訳" options={EDITIONS} value={settings.casual} onSelect={(casual) => onChange({ casual })} />
