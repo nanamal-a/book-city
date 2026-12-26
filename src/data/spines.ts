@@ -156,4 +156,7 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   yabu: [50, 244],
   copper: [48, 365],
   suetsu: [52, 308],
+  silk: [48, 313],
+  button: [51, 414],
+  hahaki: [55, 354],
 }
