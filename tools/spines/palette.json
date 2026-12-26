@@ -181,5 +181,22 @@
   "kuzu": ["#4a5c3a"],
   "identity": ["#2c3a52", "#5a2a30"],
   "bachelor": ["#4a2f3a", "#2a3a30"],
-  "whistle": ["#3a4448", "#4a3420"]
+  "whistle": ["#3a4448", "#4a3420"],
+  "eawase": ["#7a5a2e"],
+  "usugumo": ["#5f5f74"],
+  "asagao": ["#4a5a8a"],
+  "tabiso": ["#3c4f4a"],
+  "ryoya": ["#2c3658"],
+  "nojiku": ["#4d3a55"],
+  "mikka": ["#4a4f2f"],
+  "aki": ["#7a4632"],
+  "silver": ["#3a3f4a", "#5a3a1e"],
+  "rikki": ["#4a4420", "#1f3a2e"],
+  "brill": ["#5a3440", "#3a2a20"],
+  "wakefield": ["#3c3a34", "#2a3550"],
+  "magnus": ["#2a2430", "#4a1c20"],
+  "interlopers": ["#24342c", "#3f2a1c"],
+  "gesetz": ["#2b2b2e", "#3a3220"],
+  "kew": ["#2f4a3a", "#5a2a3c"],
+  "magic": ["#3a2a55", "#1f3f48"]
 }
