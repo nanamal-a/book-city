@@ -251,4 +251,6 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   bottle: [51, 331],
   kaidoki: [49, 273],
   seikenji: [53, 282],
+  tamakazura: [46, 300],
+  hatsune: [49, 276],
 }
