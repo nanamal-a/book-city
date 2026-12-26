@@ -125,6 +125,8 @@ export function StoryReader({ storyData }: StoryReaderProps) {
     anchor.current = null
     // スクロール位置は丸められるので、残った端数を次に持ち越す（章を足すたびにずれていくのを防ぐ）
     window.scrollBy(0, distance() + scrollRemainder.current)
+    // 位置の直しは、読者が動かしたことに数えない（ブラウザが先に直していることもある）
+    lastScrollY.current = window.scrollY
     scrollRemainder.current += distance()
     if (Math.abs(scrollRemainder.current) > 1) scrollRemainder.current = 0
     if (restoredAt.current !== null) restoredAt.current = window.scrollY
