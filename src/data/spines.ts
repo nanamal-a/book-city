@@ -162,4 +162,10 @@ export const spineSizes: Record<BookId, readonly [width: number, height: number]
   momiji: [46, 356],
   imado: [47, 262],
   kageroge: [52, 306],
+  thumb: [57, 319],
+  michi: [47, 262],
+  sakaki: [49, 282],
+  crystal: [57, 279],
+  aoi: [46, 296],
+  kwaidan: [54, 272],
 }
