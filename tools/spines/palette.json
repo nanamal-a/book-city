@@ -313,5 +313,10 @@
   "misaki": ["#4a1f2b"],
   "bakemono": ["#24425a"],
   "shinoda": ["#6b4a78"],
-  "omokage": ["#1f3f4a", "#7a2a22"]
+  "omokage": ["#1f3f4a", "#7a2a22"],
+  "yukinoshima": ["#4a6670"],
+  "oni": ["#6e2320"],
+  "osakabe": ["#5a4a63"],
+  "kiso": ["#33443f"],
+  "hida": ["#3b2a35"]
 }
