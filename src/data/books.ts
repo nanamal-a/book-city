@@ -1366,7 +1366,7 @@ const entries = [
   {
     id: 'gaku',
     number: '74',
-    title: '学問のすすめ（初編）',
+    title: '学問のすすめ',
     author: '福沢諭吉',
     year: '1872',
     description: '生まれでなく、学ぶかどうかで差がつく',
@@ -1377,7 +1377,7 @@ const entries = [
     hasReview: false,
     aliases: ['学問ノススメ', '学問のすゝめ'],
     reading: {
-      title: { hiragana: 'がくもんのすすめしょへん', romaji: 'gakumonnosusumeshohen' },
+      title: { hiragana: 'がくもんのすすめ', romaji: 'gakumonnosusume' },
       author: { hiragana: 'ふくざわゆきち', romaji: 'fukuzawayukichi' },
     },
   },
@@ -1636,7 +1636,7 @@ const entries = [
   {
     id: 'perrault',
     number: '89',
-    title: 'ペローの昔話（五編）',
+    title: 'ペローの昔話',
     author: 'ペロー',
     year: '1697',
     description: '赤ずきん、青ひげ、シンデレラの元の話',
@@ -1646,7 +1646,7 @@ const entries = [
     hasStory: true,
     hasReview: false,
     storyLabel: '日本語訳',
-    aliases: ['Charles Perrault', 'Contes de ma mère l’Oye', 'シャルル・ペロー', '赤ずきん', '青ひげ', '長靴をはいた猫', 'シンデレラ', '眠れる森の美女'],
+    aliases: ['Charles Perrault', 'Contes de ma mère l’Oye', 'シャルル・ペロー', '赤ずきん', '青ひげ', '長靴をはいた猫', 'シンデレラ', '眠れる森の美女', '巻き毛のリケ', '親指小僧', '仙女たち'],
     reading: {
       title: { hiragana: 'ぺろーのむかしばなし', romaji: 'peroonomukashibanashi' },
       author: { hiragana: 'ぺろー', romaji: 'peroo' },
@@ -3038,7 +3038,7 @@ const entries = [
     id: 'aoi',
     volumeOf: 'genji',
     number: '164',
-    title: '源氏物語（葵・抄）',
+    title: '源氏物語（葵）',
     author: '紫式部',
     year: '1008頃',
     sortYear: 1008.5,
@@ -3067,7 +3067,7 @@ const entries = [
     hasStory: true,
     hasReview: false,
     storyLabel: '日本語訳',
-    aliases: ['Kwaidan', 'Lafcadio Hearn', 'ラフカディオ・ハーン', '耳なし芳一', '雪女', 'むじな', 'ろくろ首', '怪奇'],
+    aliases: ['Kwaidan', 'Lafcadio Hearn', 'ラフカディオ・ハーン', '耳なし芳一', '雪女', 'むじな', 'ろくろ首', '虫の研究', '怪奇'],
     reading: {
       title: { hiragana: 'かいだん', romaji: 'kaidan' },
       author: { hiragana: 'こいずみやくも', romaji: 'koizumiyakumo' },
@@ -3735,7 +3735,7 @@ const entries = [
   {
     id: 'tea',
     number: '201',
-    title: '茶の本（抄）',
+    title: '茶の本',
     author: '岡倉天心',
     year: '1906',
     description: '一杯の茶から、日本と西洋を語る',
@@ -3868,7 +3868,7 @@ const entries = [
   {
     id: 'rangaku',
     number: '208',
-    title: '蘭学事始（抄）',
+    title: '蘭学事始',
     author: '杉田玄白',
     year: '1815',
     description: '辞書もなしに、オランダの医学書を訳した日々',
@@ -4294,7 +4294,7 @@ const entries = [
   {
     id: 'rongo',
     number: '231',
-    title: '論語（抄）',
+    title: '論語',
     author: '孔子',
     year: '前450頃',
     sortYear: -450,
@@ -4313,7 +4313,7 @@ const entries = [
   {
     id: 'nikki',
     number: '232',
-    title: '紫式部日記（抄）',
+    title: '紫式部日記',
     author: '紫式部',
     year: '1010頃',
     sortYear: 1010,
@@ -4350,7 +4350,7 @@ const entries = [
   {
     id: 'wakana',
     number: '234',
-    title: '若菜集（抄）',
+    title: '若菜集',
     author: '島崎藤村',
     year: '1897',
     description: '「初恋」ほか、新しい詩の始まり',
@@ -4596,7 +4596,7 @@ const entries = [
   {
     id: 'kaidoki',
     number: '247',
-    title: '海道記（抄）',
+    title: '海道記',
     author: '作者不詳',
     year: '1223頃',
     sortYear: 1223,
@@ -4692,11 +4692,11 @@ const entries = [
   {
     id: 'toushi',
     number: '252',
-    title: '唐詩三百首（抄）',
+    title: '唐詩三百首',
     author: '孫洙 編',
     year: '1763頃',
     sortYear: 1763,
-    description: '千年読みつがれた、四十六の詩',
+    description: '千年読みつがれた、三百あまりの詩',
     genre: 'classic',
     path: '/toushi',
     implemented: true,
@@ -4730,7 +4730,7 @@ const entries = [
   {
     id: 'moushi',
     number: '254',
-    title: '孟子（抄）',
+    title: '孟子',
     author: '孟子',
     year: '前300頃',
     sortYear: -300,
@@ -4804,7 +4804,7 @@ const entries = [
   {
     id: 'midare',
     number: '258',
-    title: 'みだれ髪（抄）',
+    title: 'みだれ髪',
     author: '与謝野晶子',
     year: '1901',
     description: '二十二歳の、恋と京都と髪の歌',

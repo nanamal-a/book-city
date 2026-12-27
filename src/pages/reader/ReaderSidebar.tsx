@@ -76,7 +76,7 @@ function CollapsibleSection({
                     : 'hover:bg-ink/5 text-ink/60'
                 }`}
               >
-                {chapter.title.replace(section.title + ' ', '')}
+                {chapter.title.startsWith(section.title) ? chapter.title.slice(section.title.length).trim() || chapter.title : chapter.title}
                 <span className="ml-1.5 text-xs text-ink/60">{formatMinutes(chapterMinutes(chapter.content))}</span>
               </button>
             </li>
@@ -98,6 +98,7 @@ interface ReaderSidebarProps {
 
 export function ReaderSidebar({ storyData, book, activeChapter, isOpen, onClose, onChapterClick }: ReaderSidebarProps) {
   const ref = useRef<HTMLElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const navigate = useNavigate()
   const sections = useMemo(() => storyData.sections ?? buildSections(storyData.chapters), [storyData])
   const totalMinutes = useMemo(
@@ -105,6 +106,15 @@ export function ReaderSidebar({ storyData, book, activeChapter, isOpen, onClose,
     [storyData]
   )
   useFocusTrap(ref, isOpen)
+
+  // 章の多い作品でも、開いたときに、いま読んでいる章が見えるようにする
+  useEffect(() => {
+    const nav = navRef.current
+    const current = isOpen && nav?.querySelector('[aria-current]')
+    if (!nav || !current) return
+    const top = current.getBoundingClientRect().top - nav.getBoundingClientRect().top
+    if (top < 0 || top > nav.clientHeight - 60) nav.scrollTop += top - nav.clientHeight / 3
+  }, [isOpen])
 
   return (
     <>
@@ -143,7 +153,7 @@ export function ReaderSidebar({ storyData, book, activeChapter, isOpen, onClose,
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto overscroll-contain p-4">
+          <nav ref={navRef} className="flex-1 overflow-y-auto overscroll-contain p-4">
             {sections.length > 0 ? (
               // Render collapsible sections
               <div className="space-y-1">
