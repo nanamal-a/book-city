@@ -310,4 +310,12 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   kappa: [44, 268],
   densetsu: [50, 244],
   ryukyu: [44, 268],
+  kodomo: [44, 282],
+  yokaibo: [53, 464],
+  yama: [53, 256],
+  murakai: [47, 244],
+  misaki: [53, 292],
+  bakemono: [53, 250],
+  shinoda: [53, 244],
+  omokage: [54, 364],
 }

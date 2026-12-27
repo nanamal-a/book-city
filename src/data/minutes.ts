@@ -328,4 +328,12 @@ export const bookMinutes: Record<BookId, number> = {
   kappa: 35,
   densetsu: 209,
   ryukyu: 56,
+  kodomo: 99,
+  yokaibo: 20,
+  yama: 269,
+  murakai: 13,
+  misaki: 22,
+  bakemono: 10,
+  shinoda: 62,
+  omokage: 416,
 }
