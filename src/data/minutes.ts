@@ -321,4 +321,5 @@ export const bookMinutes: Record<BookId, number> = {
   siddhartha: 188,
   cyrano: 227,
   peterpan: 261,
+  tono: 90,
 }

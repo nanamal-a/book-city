@@ -303,4 +303,5 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   siddhartha: [51, 294],
   cyrano: [51, 396],
   peterpan: [48, 312],
+  tono: [53, 244],
 }

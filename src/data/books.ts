@@ -5948,6 +5948,24 @@ const entries = [
       author: { hiragana: 'ばりー', romaji: 'barii' },
     },
   },
+  {
+    id: 'tono',
+    number: '319',
+    title: '遠野物語',
+    author: '柳田国男',
+    year: '1910',
+    description: '山男、河童、ザシキワラシ。遠野の村に伝わる話',
+    genre: 'modern',
+    path: '/tono',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '昔話', '岩手', '東北', '河童', '座敷童子', 'ザシキワラシ', 'オシラサマ', 'マヨイガ', '佐々木喜善', '佐々木鏡石', '柳田國男', '妖怪'],
+    reading: {
+      title: { hiragana: 'とおのものがたり', romaji: 'toonomonogatari' },
+      author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う

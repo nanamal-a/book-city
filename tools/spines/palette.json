@@ -298,5 +298,6 @@
   "wild": ["#4a4f52", "#33201a"],
   "sakura": ["#7a3f4a", "#1f3a2a"],
   "peterpan": ["#1f3a2a", "#4a2a18"],
-  "siddhartha": ["#8a5226", "#1f3a2a"]
+  "siddhartha": ["#8a5226", "#1f3a2a"],
+  "tono": ["#3a4a2e"]
 }
