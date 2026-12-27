@@ -7,7 +7,7 @@ export const GENRE_LABELS: Record<Genre, string> = {
 }
 
 // 民間伝承の作品が伝わる土地。棚と絞り込みには、この順で並べる
-export const REGIONS = ['全国', '北海道', '東北', '九州', '沖縄', '海外'] as const
+export const REGIONS = ['全国', '北海道', '東北', '中部', '九州', '沖縄', '海外'] as const
 export type Region = (typeof REGIONS)[number]
 
 interface BookEntry {
@@ -6088,6 +6088,63 @@ const entries = [
     reading: {
       title: { hiragana: 'りゅうきゅうのしゅうきょう', romaji: 'ryuukyuunoshuukyou' },
       author: { hiragana: 'おりくちしのぶ', romaji: 'origuchishinobu' },
+    },
+  },
+  {
+    id: 'kodomo',
+    number: '326',
+    title: 'こども風土記',
+    author: '柳田国男',
+    year: '1941',
+    description: 'かごめかごめ、鬼ごっこ、ままごと。昔の遊びはどこから来たのか',
+    genre: 'modern',
+    folklore: '全国',
+    path: '/kodomo',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民俗', '遊び', 'わらべ唄', '童謡', 'かごめかごめ', '柳田國男'],
+    reading: {
+      title: { hiragana: 'こどもふどき', romaji: 'kodomofudoki' },
+      author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
+    },
+  },
+  {
+    id: 'yokaibo',
+    number: '327',
+    title: '甲州郡内妖怪事件取り調べ報告',
+    author: '井上円了',
+    year: '1894',
+    description: '姿の見えない声が、問いに答える。妖怪学者が山梨の村へ調べに行く',
+    genre: 'modern',
+    folklore: '中部',
+    path: '/yokaibo',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '妖怪', '妖怪学', '山梨', '甲州', '郡内', '中部', '怪談', 'お化け博士'],
+    reading: {
+      title: { hiragana: 'こうしゅうぐんないようかいじけんとりしらべほうこく', romaji: 'koushuugunnaiyoukaijikentorishirabehoukoku' },
+      author: { hiragana: 'いのうええんりょう', romaji: 'inoueenryou' },
+    },
+  },
+  {
+    id: 'yama',
+    number: '328',
+    title: '山の人生',
+    author: '柳田国男',
+    year: '1926',
+    description: '神隠し、山男、山姥。山に入って帰らなかった人たちの話',
+    genre: 'modern',
+    folklore: '全国',
+    path: '/yama',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '神隠し', '山男', '山女', '山姥', '天狗', '山人考', 'サンカ', '柳田國男'],
+    reading: {
+      title: { hiragana: 'やまのじんせい', romaji: 'yamanojinsei' },
+      author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
     },
   },
 ] as const satisfies readonly BookEntry[]

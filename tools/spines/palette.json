@@ -305,5 +305,8 @@
   "ezo": ["#3d3358"],
   "kappa": ["#1f4d47"],
   "densetsu": ["#7a5a1e"],
-  "ryukyu": ["#7c2436"]
+  "ryukyu": ["#7c2436"],
+  "kodomo": ["#a0562f"],
+  "yokaibo": ["#3b4048"],
+  "yama": ["#2c3b2b"]
 }
