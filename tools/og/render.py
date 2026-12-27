@@ -42,7 +42,7 @@ def save(image, name):
 def bake(book, base):
     image = base.copy()
     draw = ImageDraw.Draw(image)
-    spine = Image.open(f"public/images/spines/{book['id']}.webp").convert('RGBA')
+    spine = Image.open(f"public/images/spines/{book['spine']}.webp").convert('RGBA')
     height = min(510, spine.height)
     spine = spine.resize((spine.width * height // spine.height, height), Image.LANCZOS)
     x, y = 235 - spine.width // 2, (H - height) // 2
@@ -77,6 +77,10 @@ source = open('src/data/books.ts').read()
 source = source[source.index('const entries = ['):source.index('] as const satisfies')]
 field = lambda block, key: re.search(rf"^    {key}: '([^']*)'", block, re.M)[1]
 books = [{k: field(b, k) for k in ('id', 'title', 'author', 'description')} for b in re.split(r'\n  \{\n', source)[1:]]
+for book, block in zip(books, re.split(r'\n  \{\n', source)[1:]):
+    # 続きものの巻は、まとめた本の背表紙を使う
+    parent = re.search(r"^    volumeOf: '([^']*)'", block, re.M)
+    book['spine'] = parent[1] if parent else book['id']
 targets = set(sys.argv[1:])
 base = background()
 bake_top(base)

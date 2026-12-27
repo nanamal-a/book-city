@@ -1366,7 +1366,7 @@ const entries = [
   {
     id: 'gaku',
     number: '74',
-    title: '学問のすすめ（初編）',
+    title: '学問のすすめ',
     author: '福沢諭吉',
     year: '1872',
     description: '生まれでなく、学ぶかどうかで差がつく',
@@ -1377,7 +1377,7 @@ const entries = [
     hasReview: false,
     aliases: ['学問ノススメ', '学問のすゝめ'],
     reading: {
-      title: { hiragana: 'がくもんのすすめしょへん', romaji: 'gakumonnosusumeshohen' },
+      title: { hiragana: 'がくもんのすすめ', romaji: 'gakumonnosusume' },
       author: { hiragana: 'ふくざわゆきち', romaji: 'fukuzawayukichi' },
     },
   },
@@ -3038,7 +3038,7 @@ const entries = [
     id: 'aoi',
     volumeOf: 'genji',
     number: '164',
-    title: '源氏物語（葵・抄）',
+    title: '源氏物語（葵）',
     author: '紫式部',
     year: '1008頃',
     sortYear: 1008.5,
@@ -3067,7 +3067,7 @@ const entries = [
     hasStory: true,
     hasReview: false,
     storyLabel: '日本語訳',
-    aliases: ['Kwaidan', 'Lafcadio Hearn', 'ラフカディオ・ハーン', '耳なし芳一', '雪女', 'むじな', 'ろくろ首', '怪奇'],
+    aliases: ['Kwaidan', 'Lafcadio Hearn', 'ラフカディオ・ハーン', '耳なし芳一', '雪女', 'むじな', 'ろくろ首', '虫の研究', '怪奇'],
     reading: {
       title: { hiragana: 'かいだん', romaji: 'kaidan' },
       author: { hiragana: 'こいずみやくも', romaji: 'koizumiyakumo' },
@@ -4313,7 +4313,7 @@ const entries = [
   {
     id: 'nikki',
     number: '232',
-    title: '紫式部日記（抄）',
+    title: '紫式部日記',
     author: '紫式部',
     year: '1010頃',
     sortYear: 1010,
@@ -4596,7 +4596,7 @@ const entries = [
   {
     id: 'kaidoki',
     number: '247',
-    title: '海道記（抄）',
+    title: '海道記',
     author: '作者不詳',
     year: '1223頃',
     sortYear: 1223,
@@ -4692,11 +4692,11 @@ const entries = [
   {
     id: 'toushi',
     number: '252',
-    title: '唐詩三百首（抄）',
+    title: '唐詩三百首',
     author: '孫洙 編',
     year: '1763頃',
     sortYear: 1763,
-    description: '千年読みつがれた、四十六の詩',
+    description: '千年読みつがれた、三百あまりの詩',
     genre: 'classic',
     path: '/toushi',
     implemented: true,
@@ -4730,7 +4730,7 @@ const entries = [
   {
     id: 'moushi',
     number: '254',
-    title: '孟子（抄）',
+    title: '孟子',
     author: '孟子',
     year: '前300頃',
     sortYear: -300,
@@ -4804,7 +4804,7 @@ const entries = [
   {
     id: 'midare',
     number: '258',
-    title: 'みだれ髪（抄）',
+    title: 'みだれ髪',
     author: '与謝野晶子',
     year: '1901',
     description: '二十二歳の、恋と京都と髪の歌',
