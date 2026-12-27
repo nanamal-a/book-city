@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom'
-import type { Book } from '../data/books'
+import type { Work } from '../data/books'
 import { BookFacts } from './BookFacts'
 import { BookmarkIcon } from './BookmarkIcon'
+import { currentVolume, type Bookmarks } from '../utils/bookmark'
 
 interface BookItemProps {
-  book: Book
+  book: Work
+  bookmarks: Bookmarks
   onClick: () => void
   inProgress: boolean
-  finished: boolean | undefined
+  finished: boolean
 }
 
 // 目次の1行。箱で囲まず、細い罫線だけで区切る
-export function BookItem({ book, onClick, inProgress, finished }: BookItemProps) {
+export function BookItem({ book, bookmarks, onClick, inProgress, finished }: BookItemProps) {
   const { title, author, year, description } = book
 
   return (
@@ -34,7 +36,7 @@ export function BookItem({ book, onClick, inProgress, finished }: BookItemProps)
       </button>
       {inProgress && (
         <Link
-          to={`${book.path}/story`}
+          to={`${currentVolume(book, bookmarks).path}/story`}
           state={{ start: 'resume' }}
           className="shrink-0 p-3 -mr-3 text-amber-400 hover:text-amber-300 transition-colors"
           aria-label={`${title}の続きを読む`}

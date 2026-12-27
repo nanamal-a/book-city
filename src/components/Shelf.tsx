@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Book } from '../data/books'
-import { isInProgress, type Bookmarks } from '../utils/bookmark'
+import type { Work } from '../data/books'
+import { isWorkFinished, isWorkInProgress, type Bookmarks } from '../utils/bookmark'
 import { BookSpine } from './BookSpine'
 
 interface ShelfProps {
   title: string
-  books: readonly Book[]
+  books: readonly Work[]
   bookmarks: Bookmarks
   // 画面の最初に見えている棚か（画像を先に読む）
   first: boolean
   scrollLeft: number
   onScroll: (scrollLeft: number) => void
-  onSelect: (book: Book) => void
+  onSelect: (book: Work) => void
   // 棚の本を一覧で見る
   onShowList: (() => void) | undefined
 }
@@ -70,8 +70,8 @@ export function Shelf({ title, books, bookmarks, first, scrollLeft, onScroll, on
               key={book.id}
               book={book}
               onClick={() => onSelect(book)}
-              inProgress={isInProgress(bookmarks[book.id])}
-              finished={bookmarks[book.id]?.finished}
+              inProgress={isWorkInProgress(book, bookmarks)}
+              finished={isWorkFinished(book, bookmarks)}
               first={first && index < 8}
               load={index < loaded}
             />

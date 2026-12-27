@@ -11,6 +11,11 @@ interface BookEntry {
   number: string
   title: string
   subtitle?: string
+  // 1つの作品を巻に分けて収めたとき。1冊目に全体の題と紹介を、2冊目からに1冊目の id を書く。
+  // 棚には全体を1冊として並べ、開くと巻を選べる
+  setTitle?: string
+  setDescription?: string
+  volumeOf?: string
   author: string
   year: string
   // year が西暦の数字で始まらないときの並び替え用。同じ作品の巻は、小数で巻の順にする
@@ -2594,6 +2599,8 @@ const entries = [
   },
   {
     id: 'genji',
+    setTitle: '源氏物語（桐壺〜初音）',
+    setDescription: '光る君と呼ばれた人の、恋と栄え',
     number: '141',
     title: '源氏物語（桐壺・夕顔）',
     author: '紫式部',
@@ -2632,6 +2639,8 @@ const entries = [
   },
   {
     id: 'kagero',
+    setTitle: '蜻蛉日記',
+    setDescription: '夫を待ちつづけた、二十一年の日記',
     number: '143',
     title: '蜻蛉日記（上巻）',
     author: '藤原道綱母',
@@ -2688,6 +2697,7 @@ const entries = [
   },
   {
     id: 'waka',
+    volumeOf: 'genji',
     number: '146',
     title: '源氏物語（若紫）',
     author: '紫式部',
@@ -2724,6 +2734,7 @@ const entries = [
   },
   {
     id: 'kageronaka',
+    volumeOf: 'kagero',
     number: '148',
     title: '蜻蛉日記（中巻）',
     author: '藤原道綱母',
@@ -2813,6 +2824,7 @@ const entries = [
   },
   {
     id: 'suetsu',
+    volumeOf: 'genji',
     number: '153',
     title: '源氏物語（末摘花）',
     author: '紫式部',
@@ -2870,6 +2882,7 @@ const entries = [
   },
   {
     id: 'hahaki',
+    volumeOf: 'genji',
     number: '156',
     title: '源氏物語（帚木・空蝉）',
     author: '紫式部',
@@ -2889,6 +2902,7 @@ const entries = [
   },
   {
     id: 'momiji',
+    volumeOf: 'genji',
     number: '157',
     title: '源氏物語（紅葉賀・花宴）',
     author: '紫式部',
@@ -2926,6 +2940,7 @@ const entries = [
   },
   {
     id: 'kageroge',
+    volumeOf: 'kagero',
     number: '159',
     title: '蜻蛉日記（下巻）',
     author: '藤原道綱母',
@@ -2982,6 +2997,7 @@ const entries = [
   },
   {
     id: 'sakaki',
+    volumeOf: 'genji',
     number: '162',
     title: '源氏物語（賢木）',
     author: '紫式部',
@@ -3020,6 +3036,7 @@ const entries = [
   },
   {
     id: 'aoi',
+    volumeOf: 'genji',
     number: '164',
     title: '源氏物語（葵・抄）',
     author: '紫式部',
@@ -3113,6 +3130,7 @@ const entries = [
   },
   {
     id: 'suma',
+    volumeOf: 'genji',
     number: '169',
     title: '源氏物語（花散里・須磨）',
     author: '紫式部',
@@ -3224,6 +3242,7 @@ const entries = [
   },
   {
     id: 'akashi',
+    volumeOf: 'genji',
     number: '175',
     title: '源氏物語（明石）',
     author: '紫式部',
@@ -3281,6 +3300,7 @@ const entries = [
   },
   {
     id: 'yomogi',
+    volumeOf: 'genji',
     number: '178',
     title: '源氏物語（蓬生・関屋）',
     author: '紫式部',
@@ -3318,6 +3338,7 @@ const entries = [
   },
   {
     id: 'mio',
+    volumeOf: 'genji',
     number: '180',
     title: '源氏物語（澪標）',
     author: '紫式部',
@@ -3653,6 +3674,7 @@ const entries = [
   },
   {
     id: 'asagao',
+    volumeOf: 'genji',
     number: '198',
     title: '源氏物語（朝顔）',
     author: '紫式部',
@@ -3672,6 +3694,7 @@ const entries = [
   },
   {
     id: 'usugumo',
+    volumeOf: 'genji',
     number: '199',
     title: '源氏物語（薄雲）',
     author: '紫式部',
@@ -3691,6 +3714,7 @@ const entries = [
   },
   {
     id: 'eawase',
+    volumeOf: 'genji',
     number: '200',
     title: '源氏物語（絵合・松風）',
     author: '紫式部',
@@ -4399,6 +4423,7 @@ const entries = [
   },
   {
     id: 'otome',
+    volumeOf: 'genji',
     number: '238',
     title: '源氏物語（少女）',
     author: '紫式部',
@@ -4607,6 +4632,7 @@ const entries = [
   },
   {
     id: 'tamakazura',
+    volumeOf: 'genji',
     number: '249',
     title: '源氏物語（玉鬘）',
     author: '紫式部',
@@ -4626,6 +4652,7 @@ const entries = [
   },
   {
     id: 'hatsune',
+    volumeOf: 'genji',
     number: '250',
     title: '源氏物語（初音）',
     author: '紫式部',
@@ -5593,9 +5620,32 @@ export interface Book extends BookEntry {
 
 export const books: readonly Book[] = entries
 
+// 棚に並べる1冊。巻に分けた作品は、まとめて1冊にする
+export type WorkId = Exclude<BookId, Extract<(typeof entries)[number], { volumeOf: string }>['id']>
+
+export interface Work extends Book {
+  id: WorkId
+  // 巻の順。分けていない作品は、その1冊だけ
+  volumes: readonly Book[]
+}
+
+const isWorkId = (book: Book): book is Book & { id: WorkId } => !book.volumeOf
+
 // 書かれた年（並びかえ用）。同じ作品の巻は巻の順になる
 export function bookYear(book: Book): number {
   return book.sortYear ?? parseInt(book.year)
+}
+
+export const works: readonly Work[] = books.filter(isWorkId).map((book) => ({
+  ...book,
+  title: book.setTitle ?? book.title,
+  description: book.setDescription ?? book.description,
+  volumes: [book, ...books.filter((volume) => volume.volumeOf === book.id).sort((a, b) => bookYear(a) - bookYear(b))],
+}))
+
+// 巻の題（源氏物語（若紫）なら、若紫）
+export function volumeTitle(book: Book): string {
+  return /（(.+)）$/.exec(book.title)?.[1] ?? book.title
 }
 
 // 読み終えたあとに勧める順。同じ棚の中を、作者ごとに古い作品から進む（源氏物語なら次の巻へ）

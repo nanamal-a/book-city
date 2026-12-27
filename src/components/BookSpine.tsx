@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import type { Book } from '../data/books'
+import type { Work } from '../data/books'
 import { spineSizes } from '../data/spines'
 
 interface BookSpineProps {
-  book: Book
+  book: Work
   onClick: () => void
   inProgress: boolean
-  finished: boolean | undefined
+  finished: boolean
   // 棚の最初に見えている本か（画像を先に読む）
   first?: boolean
   // 画像を読んでよいか

@@ -14,7 +14,9 @@ import re, json, os
 s = open('src/data/books.ts').read()
 s = s[s.index('const entries = ['):]
 g = lambda b, k: (re.search(rf"^    {k}: '([^']*)'", b, re.M) or [0, ''])[1]
-json.dump([{k: g(b, k) for k in ('id', 'title', 'author', 'genre')} for b in re.split(r'\n  \{\n', s)[1:]],
+# 巻に分けた作品は、全体で1冊
+json.dump([{'title': g(b, 'setTitle') or g(b, 'title'), **{k: g(b, k) for k in ('id', 'author', 'genre')}}
+           for b in re.split(r'\n  \{\n', s)[1:] if not g(b, 'volumeOf')],
           open(os.environ['SPINE_TMP'] + '/books.json', 'w'), ensure_ascii=False)
 P
 node tools/spines/masks.cjs
