@@ -315,4 +315,8 @@ export const bookMinutes: Record<BookId, number> = {
   tonio: 121,
   wild: 142,
   sakura: 110,
+  lear: 168,
+  bushido: 167,
+  oz: 194,
+  siddhartha: 188,
 }

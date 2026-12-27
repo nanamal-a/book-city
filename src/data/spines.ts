@@ -297,4 +297,8 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   tonio: [54, 374],
   wild: [51, 361],
   sakura: [54, 286],
+  lear: [51, 286],
+  bushido: [51, 286],
+  oz: [54, 301],
+  siddhartha: [51, 294],
 }
