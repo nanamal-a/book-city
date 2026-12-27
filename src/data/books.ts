@@ -11,6 +11,11 @@ interface BookEntry {
   number: string
   title: string
   subtitle?: string
+  // 1つの作品を巻に分けて収めたとき。1冊目に全体の題と紹介を、2冊目からに1冊目の id を書く。
+  // 棚には全体を1冊として並べ、開くと巻を選べる
+  setTitle?: string
+  setDescription?: string
+  volumeOf?: string
   author: string
   year: string
   // year が西暦の数字で始まらないときの並び替え用。同じ作品の巻は、小数で巻の順にする
@@ -2594,6 +2599,8 @@ const entries = [
   },
   {
     id: 'genji',
+    setTitle: '源氏物語（桐壺〜初音）',
+    setDescription: '光る君と呼ばれた人の、恋と栄え',
     number: '141',
     title: '源氏物語（桐壺・夕顔）',
     author: '紫式部',
@@ -2632,6 +2639,8 @@ const entries = [
   },
   {
     id: 'kagero',
+    setTitle: '蜻蛉日記',
+    setDescription: '夫を待ちつづけた、二十一年の日記',
     number: '143',
     title: '蜻蛉日記（上巻）',
     author: '藤原道綱母',
@@ -2688,6 +2697,7 @@ const entries = [
   },
   {
     id: 'waka',
+    volumeOf: 'genji',
     number: '146',
     title: '源氏物語（若紫）',
     author: '紫式部',
@@ -2724,6 +2734,7 @@ const entries = [
   },
   {
     id: 'kageronaka',
+    volumeOf: 'kagero',
     number: '148',
     title: '蜻蛉日記（中巻）',
     author: '藤原道綱母',
@@ -2813,6 +2824,7 @@ const entries = [
   },
   {
     id: 'suetsu',
+    volumeOf: 'genji',
     number: '153',
     title: '源氏物語（末摘花）',
     author: '紫式部',
@@ -2870,6 +2882,7 @@ const entries = [
   },
   {
     id: 'hahaki',
+    volumeOf: 'genji',
     number: '156',
     title: '源氏物語（帚木・空蝉）',
     author: '紫式部',
@@ -2889,6 +2902,7 @@ const entries = [
   },
   {
     id: 'momiji',
+    volumeOf: 'genji',
     number: '157',
     title: '源氏物語（紅葉賀・花宴）',
     author: '紫式部',
@@ -2926,6 +2940,7 @@ const entries = [
   },
   {
     id: 'kageroge',
+    volumeOf: 'kagero',
     number: '159',
     title: '蜻蛉日記（下巻）',
     author: '藤原道綱母',
@@ -2982,6 +2997,7 @@ const entries = [
   },
   {
     id: 'sakaki',
+    volumeOf: 'genji',
     number: '162',
     title: '源氏物語（賢木）',
     author: '紫式部',
@@ -3020,6 +3036,7 @@ const entries = [
   },
   {
     id: 'aoi',
+    volumeOf: 'genji',
     number: '164',
     title: '源氏物語（葵・抄）',
     author: '紫式部',
@@ -3113,6 +3130,7 @@ const entries = [
   },
   {
     id: 'suma',
+    volumeOf: 'genji',
     number: '169',
     title: '源氏物語（花散里・須磨）',
     author: '紫式部',
@@ -3224,6 +3242,7 @@ const entries = [
   },
   {
     id: 'akashi',
+    volumeOf: 'genji',
     number: '175',
     title: '源氏物語（明石）',
     author: '紫式部',
@@ -3281,6 +3300,7 @@ const entries = [
   },
   {
     id: 'yomogi',
+    volumeOf: 'genji',
     number: '178',
     title: '源氏物語（蓬生・関屋）',
     author: '紫式部',
@@ -3318,6 +3338,7 @@ const entries = [
   },
   {
     id: 'mio',
+    volumeOf: 'genji',
     number: '180',
     title: '源氏物語（澪標）',
     author: '紫式部',
@@ -3653,6 +3674,7 @@ const entries = [
   },
   {
     id: 'asagao',
+    volumeOf: 'genji',
     number: '198',
     title: '源氏物語（朝顔）',
     author: '紫式部',
@@ -3672,6 +3694,7 @@ const entries = [
   },
   {
     id: 'usugumo',
+    volumeOf: 'genji',
     number: '199',
     title: '源氏物語（薄雲）',
     author: '紫式部',
@@ -3691,6 +3714,7 @@ const entries = [
   },
   {
     id: 'eawase',
+    volumeOf: 'genji',
     number: '200',
     title: '源氏物語（絵合・松風）',
     author: '紫式部',
@@ -4399,6 +4423,7 @@ const entries = [
   },
   {
     id: 'otome',
+    volumeOf: 'genji',
     number: '238',
     title: '源氏物語（少女）',
     author: '紫式部',
@@ -4607,6 +4632,7 @@ const entries = [
   },
   {
     id: 'tamakazura',
+    volumeOf: 'genji',
     number: '249',
     title: '源氏物語（玉鬘）',
     author: '紫式部',
@@ -4626,6 +4652,7 @@ const entries = [
   },
   {
     id: 'hatsune',
+    volumeOf: 'genji',
     number: '250',
     title: '源氏物語（初音）',
     author: '紫式部',
@@ -5582,6 +5609,345 @@ const entries = [
       author: { hiragana: 'らゔくらふと', romaji: 'ravukurafuto' },
     },
   },
+  {
+    id: 'daigaku',
+    number: '301',
+    title: '大学・中庸',
+    author: '曽子・子思',
+    year: '前3世紀頃',
+    sortYear: -230,
+    description: '自分を整えることから、世界は整う',
+    genre: 'classic',
+    path: '/daigaku',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['大学', '中庸', '四書', '儒教', '曾子', '修身斉家治国平天下'],
+    reading: {
+      title: { hiragana: 'だいがく ちゅうよう', romaji: 'daigaku chuuyou' },
+      author: { hiragana: 'そうし しし', romaji: 'soushi shishi' },
+    },
+  },
+  {
+    id: 'tokan',
+    number: '302',
+    title: '東関紀行',
+    author: '作者未詳',
+    year: '1242',
+    description: '京から鎌倉へ、物思いのひとり旅',
+    genre: 'classic',
+    path: '/tokan',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['東關紀行', '鎌倉', '紀行'],
+    reading: {
+      title: { hiragana: 'とうかんきこう', romaji: 'toukankikou' },
+      author: { hiragana: 'さくしゃみしょう', romaji: 'sakushamishou' },
+    },
+  },
+  {
+    id: 'fusei',
+    number: '303',
+    title: '浮生六記',
+    author: '沈復',
+    year: '1808頃',
+    sortYear: 1808,
+    description: 'なにげない日々が、いちばん幸せだった',
+    genre: 'classic',
+    path: '/fusei',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['芸', '随筆', '清'],
+    reading: {
+      title: { hiragana: 'ふせいろっき', romaji: 'fuseirokki' },
+      author: { hiragana: 'しんふく', romaji: 'shinfuku' },
+    },
+  },
+  {
+    id: 'nagusame',
+    number: '304',
+    title: '基督信徒のなぐさめ',
+    author: '内村鑑三',
+    year: '1893',
+    description: 'すべてを失った人への、六つの手紙',
+    genre: 'modern',
+    path: '/nagusame',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['キリスト信徒のなぐさめ', 'キリスト教', '不敬事件'],
+    reading: {
+      title: { hiragana: 'きりすとしんとのなぐさめ', romaji: 'kirisutoshintononagusame' },
+      author: { hiragana: 'うちむらかんぞう', romaji: 'uchimurakanzou' },
+    },
+  },
+  {
+    id: 'mekake',
+    number: '305',
+    title: '妾の半生涯',
+    author: '福田英子',
+    year: '1904',
+    description: '自由を求めて、海を渡ろうとした娘',
+    genre: 'modern',
+    path: '/mekake',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['わらわの半生涯', '景山英子', '自由民権', '大阪事件', '自伝'],
+    reading: {
+      title: { hiragana: 'わらわのはんせいがい', romaji: 'warawanohanseigai' },
+      author: { hiragana: 'ふくだひでこ', romaji: 'fukudahideko' },
+    },
+  },
+  {
+    id: 'rondon',
+    number: '306',
+    title: '倫敦塔',
+    author: '夏目漱石',
+    year: '1905',
+    description: '霧の塔で、五百年前の人々に会う',
+    genre: 'modern',
+    path: '/rondon',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['漱石', 'ロンドン塔'],
+    reading: {
+      title: { hiragana: 'ろんどんとう', romaji: 'rondontou' },
+      author: { hiragana: 'なつめそうせき', romaji: 'natsumesouseki' },
+    },
+  },
+  {
+    id: 'shunchu',
+    number: '307',
+    title: '春昼・春昼後刻',
+    author: '泉鏡花',
+    year: '1906',
+    description: 'うららかな昼の寺で聞いた、恋の話',
+    genre: 'modern',
+    path: '/shunchu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['鏡花'],
+    reading: {
+      title: { hiragana: 'しゅんちゅう しゅんちゅうごこく', romaji: 'shunchuu shunchuugokoku' },
+      author: { hiragana: 'いずみきょうか', romaji: 'izumikyouka' },
+    },
+  },
+  {
+    id: 'tempest',
+    number: '308',
+    title: 'テンペスト',
+    author: 'シェイクスピア',
+    year: '1611頃',
+    sortYear: 1611,
+    description: '島の魔法使いが、嵐を起こした',
+    genre: 'world',
+    path: '/tempest',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Tempest', 'William Shakespeare', 'シェークスピア', 'あらし', '戯曲'],
+    reading: {
+      title: { hiragana: 'てんぺすと', romaji: 'tenpesuto' },
+      author: { hiragana: 'しぇいくすぴあ', romaji: 'sheikusupia' },
+    },
+  },
+  {
+    id: 'avare',
+    number: '309',
+    title: '守銭奴',
+    author: 'モリエール',
+    year: '1668',
+    description: '娘よりも息子よりも、金庫がだいじ',
+    genre: 'world',
+    path: '/avare',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['L’Avare', 'Molière', 'けちんぼ', '喜劇', '戯曲'],
+    reading: {
+      title: { hiragana: 'しゅせんど', romaji: 'shusendo' },
+      author: { hiragana: 'もりえーる', romaji: 'morieeru' },
+    },
+  },
+  {
+    id: 'tonio',
+    number: '310',
+    title: 'トニオ・クレーゲル',
+    author: 'トーマス・マン',
+    year: '1903',
+    description: 'ふつうの人に、あこがれつづけた作家',
+    genre: 'world',
+    path: '/tonio',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Tonio Kröger', 'Thomas Mann'],
+    reading: {
+      title: { hiragana: 'とにおくれーげる', romaji: 'toniokureegeru' },
+      author: { hiragana: 'とーますまん', romaji: 'toomasuman' },
+    },
+  },
+  {
+    id: 'wild',
+    number: '311',
+    title: '野性の呼び声',
+    author: 'ジャック・ロンドン',
+    year: '1903',
+    description: '飼い犬バックは、雪の国へ売られた',
+    genre: 'world',
+    path: '/wild',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Call of the Wild', 'Jack London', '荒野の呼び声', '犬'],
+    reading: {
+      title: { hiragana: 'やせいのよびごえ', romaji: 'yaseinoyobigoe' },
+      author: { hiragana: 'じゃっくろんどん', romaji: 'jakkurondon' },
+    },
+  },
+  {
+    id: 'sakura',
+    number: '312',
+    title: '桜の園',
+    author: 'チェーホフ',
+    year: '1904',
+    description: '家も桜も、もうすぐ人手にわたる',
+    genre: 'world',
+    path: '/sakura',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Вишнёвый сад', 'Anton Chekhov', '戯曲'],
+    reading: {
+      title: { hiragana: 'さくらのその', romaji: 'sakuranosono' },
+      author: { hiragana: 'ちぇーほふ', romaji: 'cheehofu' },
+    },
+  },
+  {
+    id: 'lear',
+    number: '313',
+    title: 'リア王',
+    author: 'シェイクスピア',
+    year: '1606頃',
+    sortYear: 1606,
+    description: 'いちばん愛しているのは誰かと、王は聞いた',
+    genre: 'world',
+    path: '/lear',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['King Lear', 'William Shakespeare', 'シェークスピア', '四大悲劇', '戯曲'],
+    reading: {
+      title: { hiragana: 'りあおう', romaji: 'riaou' },
+      author: { hiragana: 'しぇいくすぴあ', romaji: 'sheikusupia' },
+    },
+  },
+  {
+    id: 'bushido',
+    number: '314',
+    title: '武士道',
+    author: '新渡戸稲造',
+    year: '1900',
+    description: '日本人の心を、英語で世界に説いた',
+    genre: 'world',
+    path: '/bushido',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Bushido: The Soul of Japan', 'Inazo Nitobe', '侍'],
+    reading: {
+      title: { hiragana: 'ぶしどう', romaji: 'bushidou' },
+      author: { hiragana: 'にとべいなぞう', romaji: 'nitobeinazou' },
+    },
+  },
+  {
+    id: 'oz',
+    number: '315',
+    title: 'オズの魔法使い',
+    author: 'ボーム',
+    year: '1900',
+    description: '竜巻で飛ばされた少女の、帰り道',
+    genre: 'world',
+    path: '/oz',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['The Wonderful Wizard of Oz', 'L. Frank Baum', 'ライマン・フランク・ボーム', 'ドロシー', '児童文学'],
+    reading: {
+      title: { hiragana: 'おずのまほうつかい', romaji: 'ozunomahoutsukai' },
+      author: { hiragana: 'ぼーむ', romaji: 'boomu' },
+    },
+  },
+  {
+    id: 'siddhartha',
+    number: '316',
+    title: 'シッダールタ',
+    author: 'ヘッセ',
+    year: '1922',
+    description: '悟りを人に習わず、自分でさがす',
+    genre: 'world',
+    path: '/siddhartha',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Siddhartha', 'Hermann Hesse', 'ヘルマン・ヘッセ', 'シッダルタ', '仏教'],
+    reading: {
+      title: { hiragana: 'しっだーるた', romaji: 'shiddaaruta' },
+      author: { hiragana: 'へっせ', romaji: 'hesse' },
+    },
+  },
+  {
+    id: 'cyrano',
+    number: '317',
+    title: 'シラノ・ド・ベルジュラック',
+    author: 'ロスタン',
+    year: '1897',
+    description: '大きな鼻の剣士が、恋文を代筆する',
+    genre: 'world',
+    path: '/cyrano',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Cyrano de Bergerac', 'Edmond Rostand', '戯曲'],
+    reading: {
+      title: { hiragana: 'しらのどべるじゅらっく', romaji: 'shiranodoberujurakku' },
+      author: { hiragana: 'ろすたん', romaji: 'rosutan' },
+    },
+  },
+  {
+    id: 'peterpan',
+    number: '318',
+    title: 'ピーター・パン',
+    author: 'バリー',
+    year: '1911',
+    description: '大人にならない男の子が、窓から来た',
+    genre: 'world',
+    path: '/peterpan',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    storyLabel: '日本語訳',
+    aliases: ['Peter and Wendy', 'J. M. Barrie', 'ピーターパンとウェンディ', 'ティンカー・ベル', 'ネバーランド', '児童文学'],
+    reading: {
+      title: { hiragana: 'ぴーたーぱん', romaji: 'piitaapan' },
+      author: { hiragana: 'ばりー', romaji: 'barii' },
+    },
+  },
 ] as const satisfies readonly BookEntry[]
 
 // 作品の id。本文・背表紙・読了時間の id の打ちまちがいや抜けを、型で見つけるために使う
@@ -5593,9 +5959,32 @@ export interface Book extends BookEntry {
 
 export const books: readonly Book[] = entries
 
+// 棚に並べる1冊。巻に分けた作品は、まとめて1冊にする
+export type WorkId = Exclude<BookId, Extract<(typeof entries)[number], { volumeOf: string }>['id']>
+
+export interface Work extends Book {
+  id: WorkId
+  // 巻の順。分けていない作品は、その1冊だけ
+  volumes: readonly Book[]
+}
+
+const isWorkId = (book: Book): book is Book & { id: WorkId } => !book.volumeOf
+
 // 書かれた年（並びかえ用）。同じ作品の巻は巻の順になる
 export function bookYear(book: Book): number {
   return book.sortYear ?? parseInt(book.year)
+}
+
+export const works: readonly Work[] = books.filter(isWorkId).map((book) => ({
+  ...book,
+  title: book.setTitle ?? book.title,
+  description: book.setDescription ?? book.description,
+  volumes: [book, ...books.filter((volume) => volume.volumeOf === book.id).sort((a, b) => bookYear(a) - bookYear(b))],
+}))
+
+// 巻の題（源氏物語（若紫）なら、若紫）
+export function volumeTitle(book: Book): string {
+  return /（(.+)）$/.exec(book.title)?.[1] ?? book.title
 }
 
 // 読み終えたあとに勧める順。同じ棚の中を、作者ごとに古い作品から進む（源氏物語なら次の巻へ）

@@ -1,11 +1,10 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Link, useNavigationType } from 'react-router-dom'
 import { BookItem, BookmarkIcon, BookSpread, Shelf } from '../components'
-import { bookYear, books, GENRE_LABELS, type Book, type Genre } from '../data/books'
-import { casualEditions } from '../data/casual'
-import { bookMinutes } from '../data/minutes'
+import { bookYear, books, GENRE_LABELS, works, type Genre, type Work } from '../data/books'
 import { picks } from '../data/picks'
-import { getBookmarks, isInProgress } from '../utils/bookmark'
+import { getBookmarks, isInProgress, isWorkFinished, isWorkInProgress } from '../utils/bookmark'
+import { hasCasual, workMinutes } from '../utils/work'
 
 const SORT_LABELS = { year: '年代順', length: '長さ順', title: '題名順', number: '追加順' }
 type SortType = keyof typeof SORT_LABELS
@@ -15,12 +14,12 @@ const GENRES: Genre[] = ['classic', 'modern', 'world']
 // 「短い作品」とする読了時間の目安（分）
 const SHORT_MINUTES = 10
 
-const PICKED = picks.flatMap((id) => books.filter((book) => book.id === id))
+const PICKED = picks.flatMap((id) => works.filter((book) => book.id === id))
 
 // 作家でさがす欄に出すのは、3作以上ある作家
-const AUTHORS = [...new Set(books.map((book) => book.author))]
+const AUTHORS = [...new Set(works.map((book) => book.author))]
   .filter((author) => author !== '作者不詳')
-  .map((author) => ({ author, count: books.filter((book) => book.author === author).length }))
+  .map((author) => ({ author, count: works.filter((book) => book.author === author).length }))
   .filter(({ count }) => count >= 3)
   .sort((a, b) => b.count - a.count)
 
@@ -64,7 +63,7 @@ const isText = (value: string): value is string => typeof value === 'string'
 const lastPosition: { page: number; shelves: Partial<Record<string, number>> } = { page: 0, shelves: {} }
 
 export function Library() {
-  const [selectedBook, setSelectedBook] = useState<Book | null>(null)
+  const [selectedBook, setSelectedBook] = useState<Work | null>(null)
   const [searchQuery, setSearchQuery] = useSessionState<string>('library.query', '', isText)
   const [sortType, setSortType] = useSessionState<SortType>('library.sort', 'year', isSortType)
   const [sortOrder, setSortOrder] = useSessionState<SortOrder>('library.order', 'asc', isSortOrder)
@@ -114,28 +113,28 @@ export function Library() {
   const closeBook = useCallback(() => setSelectedBook(null), [])
 
   const filteredAndSortedBooks = useMemo(() => {
-    let result = books.filter((book) => genre === 'all' || book.genre === genre)
+    let result = works.filter((book) => genre === 'all' || book.genre === genre)
 
-    if (short) result = result.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES)
-    if (casual) result = result.filter((book) => casualEditions[book.id])
+    if (short) result = result.filter((book) => workMinutes(book) <= SHORT_MINUTES)
+    if (casual) result = result.filter(hasCasual)
     if (author) result = result.filter((book) => book.author === author)
 
     const query = normalize(searchQuery)
     if (query) {
       result = result.filter((book) =>
-        [
-          book.title,
-          book.author,
-          book.subtitle ?? '',
-          book.description,
-          book.reading.title.hiragana,
-          book.reading.title.romaji,
-          book.reading.author.hiragana,
-          book.reading.author.romaji,
-          book.reading.subtitle?.hiragana ?? '',
-          book.reading.subtitle?.romaji ?? '',
-          ...(book.aliases ?? []),
-        ].some((text) => normalize(text).includes(query))
+        [book, ...book.volumes].flatMap((volume) => [
+          volume.title,
+          volume.author,
+          volume.subtitle ?? '',
+          volume.description,
+          volume.reading.title.hiragana,
+          volume.reading.title.romaji,
+          volume.reading.author.hiragana,
+          volume.reading.author.romaji,
+          volume.reading.subtitle?.hiragana ?? '',
+          volume.reading.subtitle?.romaji ?? '',
+          ...(volume.aliases ?? []),
+        ]).some((text) => normalize(text).includes(query))
       )
     }
 
@@ -147,7 +146,7 @@ export function Library() {
       } else if (sortType === 'year') {
         comparison = bookYear(a) - bookYear(b)
       } else if (sortType === 'length') {
-        comparison = bookMinutes[a.id] - bookMinutes[b.id]
+        comparison = workMinutes(a) - workMinutes(b)
       } else {
         comparison = a.reading.title.hiragana.localeCompare(b.reading.title.hiragana, 'ja')
       }
@@ -165,7 +164,7 @@ export function Library() {
   const showShelves = genre === 'all' && !short && !casual && !author && normalize(searchQuery) === ''
   const shelves = [
     { title: 'まずはこの10冊', items: PICKED, showList: undefined },
-    { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => bookMinutes[book.id] <= SHORT_MINUTES), showList: () => setShort('on') },
+    { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => workMinutes(book) <= SHORT_MINUTES), showList: () => setShort('on') },
     ...GENRES.map((value) => ({
       title: GENRE_LABELS[value],
       items: filteredAndSortedBooks.filter((book) => book.genre === value),
@@ -392,9 +391,10 @@ export function Library() {
             <BookItem
               key={book.id}
               book={book}
+              bookmarks={bookmarks}
               onClick={() => setSelectedBook(book)}
-              inProgress={isInProgress(bookmarks[book.id])}
-              finished={bookmarks[book.id]?.finished}
+              inProgress={isWorkInProgress(book, bookmarks)}
+              finished={isWorkFinished(book, bookmarks)}
             />
             ))}
           </>
@@ -417,7 +417,7 @@ export function Library() {
       </footer>
 
       {selectedBook && (
-        <BookSpread book={selectedBook} bookmark={bookmarks[selectedBook.id]} onClose={closeBook} />
+        <BookSpread book={selectedBook} bookmarks={bookmarks} onClose={closeBook} />
       )}
     </div>
   )

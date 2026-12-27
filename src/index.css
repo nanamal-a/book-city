@@ -278,6 +278,18 @@ body {
 .book-page-cta:focus-visible {
   outline: 2px solid #24170b;
 }
+/* 巻をえらぶ欄。長いときは、この中だけが動く */
+.book-page-volumes {
+  width: 100%;
+  max-height: 146px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+  border-block: 1px solid rgba(91, 58, 26, 0.4);
+}
+.book-page-volumes li + li {
+  border-top: 1px solid rgba(91, 58, 26, 0.18);
+}
 .book-page-ornament {
   width: 44px;
   height: 7px;

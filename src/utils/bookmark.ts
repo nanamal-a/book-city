@@ -1,4 +1,4 @@
-import type { BookId } from '../data/books'
+import type { Book, BookId, Work } from '../data/books'
 import { isRecord, readJson, writeJson } from './storage'
 
 export interface Bookmark {
@@ -76,4 +76,20 @@ export function isInProgress(bookmark: Bookmark | null | undefined): bookmark is
   if (typeof bookmark.ratio === 'number') return true
   // 旧形式
   return typeof bookmark.scrollY === 'number' && bookmark.scrollY > 100
+}
+
+export const isWorkFinished = (work: Work, bookmarks: Bookmarks): boolean =>
+  work.volumes.every((volume) => bookmarks[volume.id]?.finished)
+
+// 巻に分けた作品は、読み終えた巻があって、まだ残りがあるときも読みかけとする
+export const isWorkInProgress = (work: Work, bookmarks: Bookmarks): boolean =>
+  work.volumes.some((volume) => isInProgress(bookmarks[volume.id])) ||
+  (!isWorkFinished(work, bookmarks) && work.volumes.some((volume) => bookmarks[volume.id]?.finished))
+
+// 続きを読むときに開く巻。最後に読んでいた途中の巻か、まだ読んでいない最初の巻
+export function currentVolume(work: Work, bookmarks: Bookmarks): Book {
+  const [latest] = work.volumes
+    .filter((volume) => isInProgress(bookmarks[volume.id]))
+    .sort((a, b) => (bookmarks[b.id]?.updatedAt ?? 0) - (bookmarks[a.id]?.updatedAt ?? 0))
+  return latest ?? work.volumes.find((volume) => !bookmarks[volume.id]?.finished) ?? work
 }

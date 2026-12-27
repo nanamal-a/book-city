@@ -1,25 +1,27 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { storyLabel, type Book } from '../data/books'
+import { storyLabel, volumeTitle, type Work } from '../data/books'
 import { BookFacts } from './BookFacts'
-import { isInProgress, type Bookmark } from '../utils/bookmark'
+import { currentVolume, isInProgress, isWorkInProgress, type Bookmarks } from '../utils/bookmark'
 import { useFocusTrap } from '../utils/useFocusTrap'
 
 interface BookSpreadProps {
-  book: Book
-  bookmark: Bookmark | undefined
+  book: Work
+  bookmarks: Bookmarks
   onClose: () => void
 }
 
-// 題名は切れのよい所（中黒や「の」「と」のあと）で折り返す
+// 題名は切れのよい所（中黒や「の」「と」のあと、かっこの前）で折り返す
 function splitTitle(title: string): string[] {
-  return title.match(/.+?(?:[・のと](?=.{2})|$)/g) ?? [title]
+  return title.match(/（[^）]*）|[^（]+?(?:[・のと](?=.{2})|(?=（)|$)/g) ?? [title]
 }
 
 // 選んだ本のポップアップ。開いた本の形で、左に題名、右に紹介と入口
-export function BookSpread({ book, bookmark, onClose }: BookSpreadProps) {
+export function BookSpread({ book, bookmarks, onClose }: BookSpreadProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const inProgress = isInProgress(bookmark)
+  const inProgress = isWorkInProgress(book, bookmarks)
+  const current = currentVolume(book, bookmarks)
+  const isSet = book.volumes.length > 1
   const titleParts = splitTitle(book.title)
   const longest = Math.max(...titleParts.map((part) => part.length))
 
@@ -83,14 +85,32 @@ export function BookSpread({ book, bookmark, onClose }: BookSpreadProps) {
             <div className="flex flex-col items-center gap-2 w-full max-w-[200px]">
               {book.hasStory && (
                 <Link
-                  to={`${book.path}/story`}
-                  state={inProgress ? { start: 'resume' } : undefined}
+                  to={`${current.path}/story`}
+                  state={isInProgress(bookmarks[current.id]) ? { start: 'resume' } : undefined}
                   className="w-full px-1 py-3 whitespace-nowrap text-sm tracking-wider book-page-cta transition-all duration-300"
                 >
                   {inProgress ? '続きから読む' : `${storyLabel(book)}を読む`}
                 </Link>
               )}
-              {inProgress && (
+              {isSet && (
+                <ul aria-label="巻をえらぶ" className="book-page-volumes">
+                  {book.volumes.map((volume) => (
+                    <li key={volume.id}>
+                      <Link
+                        to={`${volume.path}/story`}
+                        state={isInProgress(bookmarks[volume.id]) ? { start: 'resume' } : undefined}
+                        className="flex items-baseline justify-between gap-2 py-2.5 text-[#452e17] hover:text-[#24170b] text-sm transition-colors"
+                      >
+                        <span>{volumeTitle(volume)}</span>
+                        <span className="shrink-0 text-xs">
+                          {isInProgress(bookmarks[volume.id]) ? '読みかけ' : bookmarks[volume.id]?.finished ? '読了' : ''}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {inProgress && !isSet && (
                 <Link
                   to={`${book.path}/story`}
                   state={{ start: 'beginning' }}
