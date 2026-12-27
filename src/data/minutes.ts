@@ -208,7 +208,7 @@ export const bookMinutes: Record<BookId, number> = {
   dushechka: 26,
   chinovnik: 6,
   sredni: 10,
-  gikei: 29,
+  gikei: 383,
   musgrave: 36,
   rangaku: 68,
   hyakunin: 21,
@@ -337,4 +337,9 @@ export const bookMinutes: Record<BookId, number> = {
   shinoda: 62,
   omokage: 416,
   omoshita: 446,
+  yukinoshima: 48,
+  oni: 12,
+  osakabe: 7,
+  kiso: 5,
+  hida: 217,
 }

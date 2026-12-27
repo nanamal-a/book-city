@@ -193,7 +193,7 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   dushechka: [57, 293],
   chinovnik: [48, 287],
   sredni: [48, 351],
-  gikei: [52, 255],
+  gikei: [52, 242],
   musgrave: [51, 392],
   rangaku: [46, 242],
   hyakunin: [46, 273],
@@ -318,4 +318,9 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   bakemono: [53, 250],
   shinoda: [53, 244],
   omokage: [54, 331],
+  yukinoshima: [50, 262],
+  oni: [53, 250],
+  osakabe: [53, 244],
+  kiso: [47, 244],
+  hida: [47, 250],
 }
