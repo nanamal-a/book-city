@@ -3,7 +3,7 @@ import type { StoryData } from '../../data/storyTypes'
 // original は content と段落（空行区切り）が1対1で対応する。片方だけ段落を増減しないこと。
 export const omokageStoryData: StoryData = {
   bookId: 'omokage',
-  bookTitle: "知られぬ日本の面影　上 日本語訳",
+  bookTitle: "知られぬ日本の面影（上巻） 日本語訳",
   originalLang: 'en',
   source: {
     text: "原文：Lafcadio Hearn, Glimpses of Unfamiliar Japan, First Series（1894）。Project Gutenbergのテキストを使用しました。上巻の序と全15章を載せ、献辞と注は載せていません。原文のローマ字の日本語は、日本の字にもどし、字の確かでない名前は、かなで書いています。自ら命を絶つ話と、人の身の上や見た目にふれる言い方は、訳をひかえめにしています。日本語訳は原文から新たに作成したもので、章の中の区切りは本サイトによるものです。",

@@ -317,5 +317,5 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   misaki: [53, 292],
   bakemono: [53, 250],
   shinoda: [53, 244],
-  omokage: [54, 364],
+  omokage: [54, 331],
 }
