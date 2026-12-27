@@ -7,7 +7,7 @@ export const GENRE_LABELS: Record<Genre, string> = {
 }
 
 // 民間伝承の作品が伝わる土地。棚と絞り込みには、この順で並べる
-export const REGIONS = ['全国', '北海道', '東北', '中部', '九州', '沖縄', '海外'] as const
+export const REGIONS = ['全国', '北海道', '東北', '関東', '中部', '近畿', '中国', '四国', '九州', '沖縄', '海外'] as const
 export type Region = (typeof REGIONS)[number]
 
 interface BookEntry {
@@ -6145,6 +6145,101 @@ const entries = [
     reading: {
       title: { hiragana: 'やまのじんせい', romaji: 'yamanojinsei' },
       author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
+    },
+  },
+  {
+    id: 'murakai',
+    number: '329',
+    title: '村の怪談',
+    author: '田中貢太郎',
+    year: '1934',
+    description: '相撲をとりたがる化け物、人を化かす狸。土佐の村に伝わる話',
+    genre: 'modern',
+    folklore: '四国',
+    path: '/murakai',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '怪談', '妖怪', 'しばてん', '狸', '犬神', '河童', '土佐', '高知', '四国'],
+    reading: {
+      title: { hiragana: 'むらのかいだん', romaji: 'muranokaidan' },
+      author: { hiragana: 'たなかこうたろう', romaji: 'tanakakoutarou' },
+    },
+  },
+  {
+    id: 'misaki',
+    number: '330',
+    title: '八人みさきの話',
+    author: '田中貢太郎',
+    year: '1934',
+    description: '長宗我部家の跡つぎ争いから生まれた、土佐のたたりの話',
+    genre: 'modern',
+    folklore: '四国',
+    path: '/misaki',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '怪談', '七人みさき', '七人御先', '吉良親実', '長宗我部元親', '土佐', '高知', '四国'],
+    reading: {
+      title: { hiragana: 'はちにんみさきのはなし', romaji: 'hachininmisakinohanashi' },
+      author: { hiragana: 'たなかこうたろう', romaji: 'tanakakoutarou' },
+    },
+  },
+  {
+    id: 'bakemono',
+    number: '331',
+    title: '江戸の化物',
+    author: '岡本綺堂',
+    year: '1922',
+    description: '池袋の女、河童、狐憑き。江戸の町でうわさになったふしぎな話',
+    genre: 'modern',
+    folklore: '関東',
+    path: '/bakemono',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '怪談', '妖怪', '池袋の女', '河童', '天狗', '狐憑き', '江戸', '東京', '関東'],
+    reading: {
+      title: { hiragana: 'えどのばけもの', romaji: 'edonobakemono' },
+      author: { hiragana: 'おかもときどう', romaji: 'okamotokidou' },
+    },
+  },
+  {
+    id: 'shinoda',
+    number: '332',
+    title: '信太妻の話',
+    author: '折口信夫',
+    year: '1924',
+    description: '人の妻になった狐は、なぜ子を残して森へ帰ったのか',
+    genre: 'modern',
+    folklore: '近畿',
+    path: '/shinoda',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '葛の葉', '狐', '安倍晴明', '信太の森', '異類婚姻譚', 'トーテム', '和泉', '大阪', '近畿', '釈迢空'],
+    reading: {
+      title: { hiragana: 'しのだづまのはなし', romaji: 'shinodazumanohanashi' },
+      author: { hiragana: 'おりくちしのぶ', romaji: 'origuchishinobu' },
+    },
+  },
+  {
+    id: 'omokage',
+    number: '333',
+    title: '知られぬ日本の面影　上',
+    author: '小泉八雲',
+    year: '1894',
+    description: '神々の国の都、松江。出雲で見聞きした暮らしと言い伝え',
+    genre: 'world',
+    folklore: '中国',
+    path: '/omokage',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '日本の面影', '知られざる日本の面影', '日本瞥見記', 'ラフカディオ・ハーン', 'Hearn', 'Glimpses of Unfamiliar Japan', '出雲', '松江', '島根', '出雲大社', '盆踊り', '狐', '地蔵', '中国地方'],
+    reading: {
+      title: { hiragana: 'しられぬにほんのおもかげ', romaji: 'shirarenunihonnoomokage' },
+      author: { hiragana: 'こいずみやくも', romaji: 'koizumiyakumo' },
     },
   },
 ] as const satisfies readonly BookEntry[]

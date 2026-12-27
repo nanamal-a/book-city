@@ -308,5 +308,10 @@
   "ryukyu": ["#7c2436"],
   "kodomo": ["#a0562f"],
   "yokaibo": ["#3b4048"],
-  "yama": ["#2c3b2b"]
+  "yama": ["#2c3b2b"],
+  "murakai": ["#56532a"],
+  "misaki": ["#4a1f2b"],
+  "bakemono": ["#24425a"],
+  "shinoda": ["#6b4a78"],
+  "omokage": ["#1f3f4a", "#7a2a22"]
 }
