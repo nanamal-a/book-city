@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Link, useNavigationType } from 'react-router-dom'
 import { BookItem, BookmarkIcon, BookSpread, Shelf } from '../components'
-import { bookYear, books, GENRE_LABELS, works, type Genre, type Work } from '../data/books'
+import { bookYear, books, GENRE_LABELS, REGIONS, works, type Genre, type Region, type Work } from '../data/books'
 import { picks } from '../data/picks'
 import { getBookmarks, isInProgress, isWorkFinished, isWorkInProgress } from '../utils/bookmark'
 import { hasCasual, workMinutes } from '../utils/work'
@@ -22,6 +22,9 @@ const AUTHORS = [...new Set(works.map((book) => book.author))]
   .map((author) => ({ author, count: works.filter((book) => book.author === author).length }))
   .filter(({ count }) => count >= 3)
   .sort((a, b) => b.count - a.count)
+
+// 作品のある土地だけを、絞り込みに出す
+const FOLKLORE_REGIONS = REGIONS.filter((region) => works.some((book) => book.folklore === region))
 
 // 検索用に表記をそろえる（全角半角・大文字小文字・カタカナひらがな・空白や中黒）
 function normalize(text: string): string {
@@ -56,6 +59,7 @@ const isSortType = (value: string): value is SortType => value in SORT_LABELS
 const isSortOrder = (value: string): value is SortOrder => value === 'asc' || value === 'desc'
 const isGenre = (value: string): value is Genre | 'all' => value === 'all' || value in GENRE_LABELS
 const isSwitch = (value: string): value is '' | 'on' => value === '' || value === 'on'
+const isFolklore = (value: string): value is '' | 'on' | Region => isSwitch(value) || REGIONS.some((region) => region === value)
 const isAuthor = (value: string): value is string => value === '' || AUTHORS.some(({ author }) => author === value)
 const isText = (value: string): value is string => typeof value === 'string'
 
@@ -70,6 +74,7 @@ export function Library() {
   const [genre, setGenre] = useSessionState<Genre | 'all'>('library.genre', 'all', isGenre)
   const [short, setShort] = useSessionState<'' | 'on'>('library.short', '', isSwitch)
   const [casual, setCasual] = useSessionState<'' | 'on'>('library.casual', '', isSwitch)
+  const [folklore, setFolklore] = useSessionState<'' | 'on' | Region>('library.folklore', '', isFolklore)
   const [author, setAuthor] = useSessionState<string>('library.author', '', isAuthor)
   const [bookmarks, setBookmarks] = useState(getBookmarks)
   const [searchOpen, setSearchOpen] = useState(searchQuery !== '')
@@ -117,6 +122,7 @@ export function Library() {
 
     if (short) result = result.filter((book) => workMinutes(book) <= SHORT_MINUTES)
     if (casual) result = result.filter(hasCasual)
+    if (folklore) result = result.filter((book) => (folklore === 'on' ? book.folklore : book.folklore === folklore))
     if (author) result = result.filter((book) => book.author === author)
 
     const query = normalize(searchQuery)
@@ -154,17 +160,18 @@ export function Library() {
     })
 
     return result
-  }, [genre, short, casual, author, searchQuery, sortType, sortOrder])
+  }, [genre, short, casual, folklore, author, searchQuery, sortType, sortOrder])
 
   const toggleSortOrder = () => {
     setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
   }
 
   // 眺めるときは本棚、探すとき（絞り込み・検索）は目次
-  const showShelves = genre === 'all' && !short && !casual && !author && normalize(searchQuery) === ''
+  const showShelves = genre === 'all' && !short && !casual && !folklore && !author && normalize(searchQuery) === ''
   const shelves = [
     { title: 'まずはこの10冊', items: PICKED, showList: undefined },
     { title: `${SHORT_MINUTES}分で読める`, items: filteredAndSortedBooks.filter((book) => workMinutes(book) <= SHORT_MINUTES), showList: () => setShort('on') },
+    { title: '民間伝承', items: filteredAndSortedBooks.filter((book) => book.folklore), showList: () => setFolklore('on') },
     ...GENRES.map((value) => ({
       title: GENRE_LABELS[value],
       items: filteredAndSortedBooks.filter((book) => book.genre === value),
@@ -175,6 +182,7 @@ export function Library() {
     setGenre('all')
     setShort('')
     setCasual('')
+    setFolklore('')
     setAuthor('')
     setSearchQuery('')
     setSearchOpen(false)
@@ -323,13 +331,14 @@ export function Library() {
             [
               [`${SHORT_MINUTES}分以内`, short, setShort],
               ['やさしい訳あり', casual, setCasual],
+              ['民間伝承', folklore, setFolklore],
             ] as const
           ).map(([label, value, setValue]) => (
             <button
               key={label}
               type="button"
               onClick={() => setValue(value ? '' : 'on')}
-              aria-pressed={value === 'on'}
+              aria-pressed={value !== ''}
               className={`px-3.5 py-2.5 border rounded-sm tracking-wider transition-colors ${
                 value ? 'border-amber-400 text-amber-100' : 'border-amber-200/20 text-amber-200/60 hover:text-amber-100'
               }`}
@@ -337,6 +346,23 @@ export function Library() {
               {label}
             </button>
           ))}
+          {folklore && (
+            <div className="basis-full flex flex-wrap gap-x-4" role="group" aria-label="土地で絞り込む">
+              {FOLKLORE_REGIONS.map((region) => (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => setFolklore(folklore === region ? 'on' : region)}
+                  aria-pressed={folklore === region}
+                  className={`py-2.5 border-b tracking-wider transition-colors ${
+                    folklore === region ? 'border-amber-400 text-amber-100' : 'border-transparent text-amber-200/60 hover:text-amber-100'
+                  }`}
+                >
+                  {region}
+                </button>
+              ))}
+            </div>
+          )}
           {author && (
             <button
               type="button"

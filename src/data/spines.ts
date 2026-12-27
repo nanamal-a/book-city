@@ -304,4 +304,10 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   cyrano: [51, 396],
   peterpan: [48, 312],
   tono: [53, 244],
+  touou: [47, 262],
+  ainu: [50, 276],
+  ezo: [53, 298],
+  kappa: [44, 268],
+  densetsu: [50, 244],
+  ryukyu: [44, 268],
 }

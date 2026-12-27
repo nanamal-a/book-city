@@ -322,4 +322,10 @@ export const bookMinutes: Record<BookId, number> = {
   cyrano: 227,
   peterpan: 261,
   tono: 90,
+  touou: 138,
+  ainu: 50,
+  ezo: 42,
+  kappa: 35,
+  densetsu: 209,
+  ryukyu: 56,
 }

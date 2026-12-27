@@ -299,5 +299,11 @@
   "sakura": ["#7a3f4a", "#1f3a2a"],
   "peterpan": ["#1f3a2a", "#4a2a18"],
   "siddhartha": ["#8a5226", "#1f3a2a"],
-  "tono": ["#3a4a2e"]
+  "tono": ["#3a4a2e"],
+  "touou": ["#6b2f22"],
+  "ainu": ["#2f4a5c"],
+  "ezo": ["#3d3358"],
+  "kappa": ["#1f4d47"],
+  "densetsu": ["#7a5a1e"],
+  "ryukyu": ["#7c2436"]
 }
