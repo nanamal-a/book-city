@@ -6,6 +6,10 @@ export const GENRE_LABELS: Record<Genre, string> = {
   world: '海外',
 }
 
+// 民間伝承の作品が伝わる土地。棚と絞り込みには、この順で並べる
+export const REGIONS = ['全国', '北海道', '東北', '九州', '沖縄', '海外'] as const
+export type Region = (typeof REGIONS)[number]
+
 interface BookEntry {
   id: string
   number: string
@@ -22,6 +26,8 @@ interface BookEntry {
   sortYear?: number
   description: string
   genre: Genre
+  // 民間伝承（昔話、伝説、村の言い伝え）なら、その土地
+  folklore?: Region
   path: `/${string}`
   implemented: boolean
   // 本文リーダーがあるか（著作権が有効な作品は感想のみで false になる想定）
@@ -1641,6 +1647,7 @@ const entries = [
     year: '1697',
     description: '赤ずきん、青ひげ、シンデレラの元の話',
     genre: 'world',
+    folklore: '海外',
     path: '/perrault',
     implemented: true,
     hasStory: true,
@@ -3062,6 +3069,7 @@ const entries = [
     year: '1904',
     description: '耳なし芳一、雪女、むじな、ろくろ首',
     genre: 'world',
+    folklore: '全国',
     path: '/kwaidan',
     implemented: true,
     hasStory: true,
@@ -3759,6 +3767,7 @@ const entries = [
     year: '1812',
     description: '白雪姫、ブレーメンの音楽隊ほか、五つの昔話',
     genre: 'world',
+    folklore: '海外',
     path: '/grimm',
     implemented: true,
     hasStory: true,
@@ -5946,6 +5955,139 @@ const entries = [
     reading: {
       title: { hiragana: 'ぴーたーぱん', romaji: 'piitaapan' },
       author: { hiragana: 'ばりー', romaji: 'barii' },
+    },
+  },
+  {
+    id: 'tono',
+    number: '319',
+    title: '遠野物語',
+    author: '柳田国男',
+    year: '1910',
+    description: '山男、河童、ザシキワラシ。遠野の村に伝わる話',
+    genre: 'modern',
+    folklore: '東北',
+    path: '/tono',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '昔話', '岩手', '東北', '河童', '座敷童子', 'ザシキワラシ', 'オシラサマ', 'マヨイガ', '佐々木喜善', '佐々木鏡石', '柳田國男', '妖怪'],
+    reading: {
+      title: { hiragana: 'とおのものがたり', romaji: 'toonomonogatari' },
+      author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
+    },
+  },
+  {
+    id: 'touou',
+    number: '320',
+    title: '東奥異聞',
+    author: '佐々木喜善',
+    year: '1926',
+    description: '黄金の牛、ひょっとこ、嫁子ネズミ。東北の昔話を集めてくらべる',
+    genre: 'modern',
+    folklore: '東北',
+    path: '/touou',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '昔話', '岩手', '東北', '遠野', '佐々木鏡石', 'ひょっとこ', '座敷童子', '妖怪'],
+    reading: {
+      title: { hiragana: 'とうおういぶん', romaji: 'toououibun' },
+      author: { hiragana: 'ささききぜん', romaji: 'sasakikizen' },
+    },
+  },
+  {
+    id: 'ainu',
+    number: '321',
+    title: 'アイヌ神謡集',
+    author: '知里幸恵',
+    year: '1923',
+    description: '梟や狐、海の神が、自ら歌う十三の謡',
+    genre: 'modern',
+    folklore: '北海道',
+    path: '/ainu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', 'アイヌ', '北海道', 'カムイユカラ', 'ユーカラ', '梟の神', '知里幸惠', '登別'],
+    reading: {
+      title: { hiragana: 'あいぬしんようしゅう', romaji: 'ainushinyoushuu' },
+      author: { hiragana: 'ちりゆきえ', romaji: 'chiriyukie' },
+    },
+  },
+  {
+    id: 'ezo',
+    number: '322',
+    title: 'えぞおばけ列伝',
+    author: '知里真志保',
+    year: '1961',
+    description: 'へっぴりおばけに、やかんおやじ。アイヌに伝わるおばけ話',
+    genre: 'modern',
+    folklore: '北海道',
+    path: '/ezo',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', 'アイヌ', '北海道', '樺太', 'おばけ', '妖怪', '怪談'],
+    reading: {
+      title: { hiragana: 'えぞおばけれつでん', romaji: 'ezoobakeretsuden' },
+      author: { hiragana: 'ちりましほ', romaji: 'chirimashiho' },
+    },
+  },
+  {
+    id: 'kappa',
+    number: '323',
+    title: '河童の話',
+    author: '折口信夫',
+    year: '1929',
+    description: '壱岐の海辺の話から、河童の正体をたどる',
+    genre: 'modern',
+    folklore: '九州',
+    path: '/kappa',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '河童', '壱岐', '長崎', '九州', '水の神', '椀貸し', '皿屋敷', '妖怪', '釈迢空'],
+    reading: {
+      title: { hiragana: 'かっぱのはなし', romaji: 'kappanohanashi' },
+      author: { hiragana: 'おりくちしのぶ', romaji: 'origuchishinobu' },
+    },
+  },
+  {
+    id: 'densetsu',
+    number: '324',
+    title: '日本の伝説',
+    author: '柳田国男',
+    year: '1929',
+    description: '弘法大師の井戸、片目の魚、背くらべをする山。日本じゅうの言い伝え',
+    genre: 'modern',
+    folklore: '全国',
+    path: '/densetsu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '民話', '伝説', '昔話', '日本神話伝説集', '柳田國男', '弘法大師', '大師講', '片目の魚', '姥が池'],
+    reading: {
+      title: { hiragana: 'にほんのでんせつ', romaji: 'nihonnodensetsu' },
+      author: { hiragana: 'やなぎたくにお', romaji: 'yanagitakunio' },
+    },
+  },
+  {
+    id: 'ryukyu',
+    number: '325',
+    title: '琉球の宗教',
+    author: '折口信夫',
+    year: '1923',
+    description: '海を渡ってくる神と、仕える女たち。沖縄の信仰',
+    genre: 'modern',
+    folklore: '沖縄',
+    path: '/ryukyu',
+    implemented: true,
+    hasStory: true,
+    hasReview: false,
+    aliases: ['民間伝承', '沖縄', '琉球', 'ニライカナイ', 'ノロ', '祝女', 'ユタ', '御嶽', '釈迢空'],
+    reading: {
+      title: { hiragana: 'りゅうきゅうのしゅうきょう', romaji: 'ryuukyuunoshuukyou' },
+      author: { hiragana: 'おりくちしのぶ', romaji: 'origuchishinobu' },
     },
   },
 ] as const satisfies readonly BookEntry[]
