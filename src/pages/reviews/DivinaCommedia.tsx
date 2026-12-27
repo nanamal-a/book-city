@@ -333,7 +333,7 @@ export function DivinaCommedia() {
       <section className="py-24 px-6 bg-parchment relative">
         <div className="max-w-3xl mx-auto">
           <p className="text-center font-cormorant text-ink/60 tracking-[0.2em] uppercase text-sm mb-6">現代語訳</p>
-          <h2 className="font-cormorant text-4xl md:text-5xl text-center mb-12 text-ink">H.F.ケアリー英訳より</h2>
+          <h2 className="font-cormorant text-4xl md:text-5xl text-center mb-12 text-ink">イタリア語の原文より</h2>
 
           <div className="bg-white/80 backdrop-blur border border-ink/10 p-8 md:p-12 shadow-lg">
             <h3 className="font-cormorant text-xl text-ink mb-6">
@@ -377,7 +377,7 @@ export function DivinaCommedia() {
 
           <div className="text-xs text-white/30 mb-8 max-w-2xl mx-auto leading-relaxed">
             <p className="mb-2">
-              英訳テキスト: H.F. Cary訳 "The Vision of Hell, Purgatory, and Paradise"
+              原文: Dante Alighieri, La Divina Commedia（イタリア語、Project Gutenberg #1012）。抜粋は当サイトによる現代語訳
             </p>
             <p>
               This eBook is for the use of anyone anywhere at no cost and with almost no restrictions whatsoever.
