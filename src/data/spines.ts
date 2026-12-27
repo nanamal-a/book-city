@@ -301,4 +301,6 @@ export const spineSizes: Record<WorkId, readonly [width: number, height: number]
   bushido: [51, 286],
   oz: [54, 301],
   siddhartha: [51, 294],
+  cyrano: [51, 396],
+  peterpan: [48, 312],
 }
