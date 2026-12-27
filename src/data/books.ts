@@ -1636,7 +1636,7 @@ const entries = [
   {
     id: 'perrault',
     number: '89',
-    title: 'ペローの昔話（五編）',
+    title: 'ペローの昔話',
     author: 'ペロー',
     year: '1697',
     description: '赤ずきん、青ひげ、シンデレラの元の話',
@@ -1646,7 +1646,7 @@ const entries = [
     hasStory: true,
     hasReview: false,
     storyLabel: '日本語訳',
-    aliases: ['Charles Perrault', 'Contes de ma mère l’Oye', 'シャルル・ペロー', '赤ずきん', '青ひげ', '長靴をはいた猫', 'シンデレラ', '眠れる森の美女'],
+    aliases: ['Charles Perrault', 'Contes de ma mère l’Oye', 'シャルル・ペロー', '赤ずきん', '青ひげ', '長靴をはいた猫', 'シンデレラ', '眠れる森の美女', '巻き毛のリケ', '親指小僧', '仙女たち'],
     reading: {
       title: { hiragana: 'ぺろーのむかしばなし', romaji: 'peroonomukashibanashi' },
       author: { hiragana: 'ぺろー', romaji: 'peroo' },
@@ -3735,7 +3735,7 @@ const entries = [
   {
     id: 'tea',
     number: '201',
-    title: '茶の本（抄）',
+    title: '茶の本',
     author: '岡倉天心',
     year: '1906',
     description: '一杯の茶から、日本と西洋を語る',
@@ -3868,7 +3868,7 @@ const entries = [
   {
     id: 'rangaku',
     number: '208',
-    title: '蘭学事始（抄）',
+    title: '蘭学事始',
     author: '杉田玄白',
     year: '1815',
     description: '辞書もなしに、オランダの医学書を訳した日々',
@@ -4294,7 +4294,7 @@ const entries = [
   {
     id: 'rongo',
     number: '231',
-    title: '論語（抄）',
+    title: '論語',
     author: '孔子',
     year: '前450頃',
     sortYear: -450,
@@ -4350,7 +4350,7 @@ const entries = [
   {
     id: 'wakana',
     number: '234',
-    title: '若菜集（抄）',
+    title: '若菜集',
     author: '島崎藤村',
     year: '1897',
     description: '「初恋」ほか、新しい詩の始まり',
